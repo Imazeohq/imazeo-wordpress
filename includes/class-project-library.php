@@ -126,7 +126,7 @@ final class Project_Library {
 			self::render_result();
 		}
 		$groups = array(
-			__( 'Project outputs', 'imazeo' ) => array( 'OutputsController_summary', 'ImagesController_list', 'ImagesController_upload', 'TransformsController_list', 'ToolArtifactsController_list', 'ToolArtifactsController_save' ),
+			__( 'Project outputs', 'imazeo' ) => array( 'OutputsController_list', 'OutputsController_summary', 'ImagesController_list', 'ImagesController_upload', 'TransformsController_list', 'ToolArtifactsController_list', 'ToolArtifactsController_save' ),
 			__( 'Conversion jobs', 'imazeo' ) => array( 'ConversionsController_capabilities', 'ConversionsController_list', 'ConversionsController_lookup', 'ProcessingController_lookup', 'ProcessingController_status' ),
 			__( 'Dynamic QR links', 'imazeo' ) => array( 'DynamicCodesController_capabilities', 'DynamicCodesController_list', 'DynamicCodesController_create' ),
 			__( 'Processing credits', 'imazeo' ) => array( 'ProcessingController_quote' ),
@@ -160,7 +160,7 @@ final class Project_Library {
 					continue;
 				}
 				echo '<li><strong>' . esc_html( $row['name'] ?? $row['displayName'] ?? $row['originalName'] ?? $row_id ) . '</strong> ' . esc_html( $row['status'] ?? '' );
-				foreach ( self::related( $op ) as $related ) {
+				foreach ( self::related( $op, $row ) as $related ) {
 					self::form( $related, $row_id, $row );
 				}
 				echo '</li>';
@@ -241,7 +241,15 @@ final class Project_Library {
 		<?php
 	}
 
-	private static function related( string $op ): array {
+	private static function related( string $op, array $row = array() ): array {
+		if ( 'OutputsController_list' === $op ) {
+			$op = match ( $row['kind'] ?? '' ) {
+				'original' => 'ImagesController_list',
+				'transform' => 'TransformsController_list',
+				'image_transform', 'qr', 'barcode', 'pdf', 'docx', 'xlsx', 'pptx', 'website' => 'ToolArtifactsController_list',
+				default => '',
+			};
+		}
 		return match ( $op ) {
 			'ImagesController_list' => array( 'ImagesController_get', 'ImagesController_content' ),
 			'ImagesController_get' => array( 'ImagesController_content', 'ImagesController_remove' ),
@@ -261,6 +269,7 @@ final class Project_Library {
 	/** Fixed list of project controls exposed to site administrators. */
 	public static function commands(): array {
 		return array(
+			'OutputsController_list' => __( 'Browse all project outputs', 'imazeo' ),
 			'OutputsController_summary' => __( 'View output totals', 'imazeo' ),
 			'ImagesController_list' => __( 'Find uploaded originals', 'imazeo' ),
 			'ImagesController_upload' => __( 'Upload an original to the Imazeo project', 'imazeo' ),

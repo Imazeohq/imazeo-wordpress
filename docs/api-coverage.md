@@ -24,7 +24,7 @@ Paths below are relative to the API's `/v1` prefix. Project and media resource I
 | `ConversionsController_capabilities` | `GET /projects/{projectId}/conversions/capabilities` | Project Library |
 | `ConversionsController_lookup` | `GET /projects/{projectId}/conversions/lookup` | Queue recovery and Project Library |
 | `ConversionsController_list` | `GET /projects/{projectId}/conversions` | Project Library |
-| `ConversionsController_create` | `POST /projects/{projectId}/conversions` | Create and Processing Queue |
+| `ConversionsController_create` | `POST /projects/{projectId}/conversions/docx` | Create and Processing Queue |
 | `ConversionsController_xlsx` | `POST /projects/{projectId}/conversions/xlsx` | Create and Processing Queue |
 | `ConversionsController_pptx` | `POST /projects/{projectId}/conversions/pptx` | Create and Processing Queue |
 | `ConversionsController_website` | `POST /projects/{projectId}/conversions/website` | Create and Processing Queue |
@@ -51,6 +51,7 @@ Paths below are relative to the API's `/v1` prefix. Project and media resource I
 | `ToolArtifactsController_remove` | `DELETE /projects/{projectId}/tools/artifacts/{id}` | Project Library |
 | `ToolArtifactsController_content` | `GET /projects/{projectId}/tools/artifacts/{id}/content` | Project Library |
 | `OutputsController_summary` | `GET /projects/{projectId}/outputs/summary` | Project Library |
+| `OutputsController_list` | `GET /projects/{projectId}/outputs` | Project Library |
 
 ## Request options
 

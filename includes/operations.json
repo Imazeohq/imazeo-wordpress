@@ -565,7 +565,7 @@
   },
   "ConversionsController_create": {
     "method": "POST",
-    "path": "/projects/{projectId}/conversions",
+    "path": "/projects/{projectId}/conversions/docx",
     "query": {
       "type": "object",
       "required": [],
@@ -2210,6 +2210,52 @@
           "enum": [
             "all",
             "generated"
+          ]
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "OutputsController_list": {
+    "method": "GET",
+    "path": "/projects/{projectId}/outputs",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "type": "integer"
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "all",
+            "generated"
+          ]
+        },
+        "q": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "all",
+            "original",
+            "transform",
+            "qr",
+            "barcode",
+            "pdf",
+            "docx",
+            "xlsx",
+            "pptx",
+            "website"
           ]
         }
       }
