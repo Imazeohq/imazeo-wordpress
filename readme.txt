@@ -71,6 +71,12 @@ Imazeo sends the project API key to api.imazeo.com when verifying a connection o
 
 == Changelog ==
 
+= 1.2.0 =
+* Added a browser for saved project outputs in the Imazeo Project Library, with options to download and import supported files.
+* Updated Word document (DOCX) preview processing.
+* Added connection guidance when WordPress Playground blocks a request to Imazeo.
+* Refreshed the WordPress.org listing with setup guidance, screenshots, and banners.
+
 = 1.1.0 =
 * Expanded Imazeo to image transformations, PDF and Office workflows, website screenshots, and static and dynamic codes.
 * Added a project library, approval-based processing queue, Media Library selection, and featured-image replacement and restoration.
