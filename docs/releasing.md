@@ -41,8 +41,8 @@ checks to pass before making the release tag.
    version to WordPress.org SVN** unchecked for the dry run. Review the log.
    Start a fresh run with the same branch and tag and check the commit box
    when ready to publish. The action stages the installable files in SVN
-   `trunk/` and `tags/1.1.0/`. The icons in `.wordpress-org/` go to SVN
-   `assets/`. [WordPress.org SVN workflow](https://github.com/Imazeohq/imazeo-wordpress/actions/workflows/wordpress-org.yml)
+   `trunk/` and `tags/1.1.0/`. The banners, icons, and screenshots in
+   `.wordpress-org/` go to SVN `assets/`. [WordPress.org SVN workflow](https://github.com/Imazeohq/imazeo-wordpress/actions/workflows/wordpress-org.yml)
 5. Verify `tags/1.1.0/` exists and that the WordPress.org listing offers
    version `1.1.0`. If WordPress.org sends a release confirmation email,
    confirm from the link in the email and check the listing again. Install
@@ -86,10 +86,16 @@ Run **WordPress.org SVN** with the new Git tag when ready to publish. Update
 release series.
 [Plugin readme handbook](https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/)
 
+## Directory assets
+
+Keep the numbered captions in `readme.txt` aligned with the `screenshot-N.png`
+files in `.wordpress-org/`. Check the banners and screenshot captions on the
+live listing after release. The directory assets ship through SVN `assets/`.
+
 ## Manual SVN release
 
 Copy the staged `build/imazeo/` contents into `trunk/`
-and the directory icons from `.wordpress-org/` into `assets/`. Add new files
+and the directory assets from `.wordpress-org/` into `assets/`. Add new files
 to SVN, review the diff, run `svn copy trunk tags/X.Y.Z`, and commit with the
 assigned account. [WordPress.org SVN guide](https://developer.wordpress.org/plugins/wordpress-org/how-to-use-subversion/) ·
 [Directory assets](https://developer.wordpress.org/plugins/wordpress-org/plugin-assets/)

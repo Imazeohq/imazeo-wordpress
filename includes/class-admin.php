@@ -382,6 +382,7 @@ final class Admin {
 			'consent' => __( 'Authorize external processing to connect this site.', 'imazeo' ),
 			'key' => __( 'Enter a valid Imazeo project API key.', 'imazeo' ),
 			'encryption' => __( 'Encrypted key storage requires OpenSSL and a unique AUTH_KEY. A site administrator can configure IMAZEO_API_KEY in wp-config.php instead.', 'imazeo' ),
+			'playground_connection' => __( 'WordPress Playground could not send the project key to Imazeo. Connect from a local or hosted WordPress site.', 'imazeo' ),
 			'remote_401', 'remote_403' => __( 'Imazeo denied access. Check the project key, plan and permissions.', 'imazeo' ),
 			'credit_insufficient' => __( 'The Imazeo project has insufficient processing credits.', 'imazeo' ),
 			'remote_429' => __( 'Imazeo is limiting requests. Wait a moment and try again.', 'imazeo' ),

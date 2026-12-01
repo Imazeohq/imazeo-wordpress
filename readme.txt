@@ -8,32 +8,35 @@ Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
-Transform images, process PDFs and Office documents, capture websites, and create QR codes and barcodes from WordPress.
+Resize and convert images, process PDFs and Office documents, capture websites, and create QR codes and barcodes in WordPress.
 
 == Description ==
 
-Imazeo connects your WordPress site to an Imazeo project. Start with an editable attachment in the Media Library, or open **Media → Create with Imazeo**. Review the estimated credit ceiling before approving processing.
+Connect an Imazeo project to WordPress to process media from your dashboard. Start with an attachment in the Media Library or choose a tool under **Media → Create with Imazeo**. Review the maximum credit cost before approving a job, then track its progress in the processing queue.
 
-* Resize, crop, optimize, and convert individual images or batches. Save JPEG, PNG, WebP, AVIF or GIF results where the site's image editor supports the format.
-* Inspect PDFs, render individual pages as images, merge PDFs in order, or extract selected pages into a new PDF.
-* Render DOCX, XLSX and PPTX previews, and capture screenshots of public websites.
-* Generate printable QR codes and barcodes. Manage dynamic QR links, destinations, and scan analytics from the Imazeo Project Library.
-* Browse processing jobs and project files. Import supported saved outputs into the Media Library or download results privately.
-* Insert generated images and PDFs using the standard WordPress Image and File blocks. Preview and replace a selected post, page, or product's featured image and restore its previous reference.
+* **Images.** Resize, crop, optimize, and convert one image or a batch. Import JPEG, PNG, WebP, AVIF or GIF results when the site's image editor supports the format.
+* **PDFs and Office documents.** Inspect PDFs, render pages as images, merge PDFs in order, and extract selected pages into a new PDF. Render image previews from DOCX, XLSX and PPTX files.
+* **Website screenshots.** Capture a public web page and use the result as a WordPress attachment.
+* **QR codes and barcodes.** Create code images for pages, products, or print. Manage dynamic QR destinations and view scan analytics when enabled for your project.
+* **Results and featured images.** Import supported results into the Media Library or download available files privately. Use the Image and File blocks to insert imported images and PDFs. Preview and replace a featured image on a post, page, or product, with the option to restore the previous image.
 
 The plugin is free and open source. Processing runs on the Imazeo service, subject to your project's plan, credits, and storage limits. A project API key is required. [Imazeo](https://imazeo.com/) · [API documentation](https://imazeo.com/docs/)
 
 == Installation ==
 
 1. In **Plugins → Add New**, search for **Imazeo**, install the plugin, and activate it.
-2. Open **Settings → Imazeo**. Get a project API key from the [Imazeo customer portal](https://app.imazeo.com/), review the authorization, and connect the project.
+2. Get a project API key from the Imazeo customer portal. In **Settings → Imazeo**, enter the key, review the authorization, and select **Connect project**. [Imazeo customer portal](https://app.imazeo.com/)
 3. Choose **Process with Imazeo** from the Media Library list, or open **Media → Create with Imazeo** to select a workflow.
-4. Review the credit ceiling and approve the request. Open **Media → Imazeo Processing Queue** to see progress and access the result.
+4. Review the maximum credit cost and approve the request. Open **Media → Imazeo Processing Queue** to track the job and open its result.
 5. Administrators can open **Media → Imazeo Project Library** to manage outputs, conversions, and dynamic QR links.
 
 Local source files must be available in the WordPress uploads directory. A transfer can contain up to 5 MiB of source files, and a selection can contain up to 10 attachments. Image processing and imports depend on allowed MIME types and support from GD or Imagick. Background jobs use WP-Cron.
 
 == Frequently Asked Questions ==
+
+= Why can't WordPress connect my project? =
+
+Confirm that the project API key is active and that your WordPress server can reach `api.imazeo.com` over HTTPS. If WordPress Playground blocks the request, connect from a hosted or local WordPress installation with outbound HTTPS access.
 
 = What happens to my source attachments? =
 
@@ -56,6 +59,15 @@ Disconnecting stops new work through this connection. Removing the plugin clears
 Imazeo sends the project API key to api.imazeo.com when verifying a connection or making a project request. Quotes send the operation, unit count and whether a remote source is used. Approved work can send selected attachments, public URLs, QR or barcode text, and processing options. Remote originals and saved outputs can remain in the project. Dynamic QR redirects are served by Imazeo and may collect scan analytics when enabled. Importing an output places it in the WordPress uploads directory, where the site's existing access rules apply.
 
 [Service terms](https://imazeo.com/legal/terms/) · [Privacy notice](https://imazeo.com/legal/privacy/)
+
+== Screenshots ==
+
+1. Select **Process with Imazeo** on an attachment in the Media Library list.
+2. Choose the content, format, and size for a QR code in **Create with Imazeo**.
+3. Review the requested output and maximum credit cost before approving an image transformation.
+4. Track a completed image transformation and open the imported attachment from the processing queue.
+5. Browse saved images, QR codes, and document outputs in the Imazeo Project Library.
+6. Connect an Imazeo project from WordPress settings with a project API key.
 
 == Changelog ==
 

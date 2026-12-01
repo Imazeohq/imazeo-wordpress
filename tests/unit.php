@@ -3,6 +3,7 @@
  * Run with the PHP CLI using a small WordPress stub and synthetic fixtures.
  */
 
+use Imazeo\WordPress\Admin;
 use Imazeo\WordPress\Api;
 use Imazeo\WordPress\Connection;
 use Imazeo\WordPress\Media;
@@ -62,6 +63,10 @@ $posts = array( 1 => new WP_Post(), 2 => new WP_Post( post_parent: 3 ), 3 => new
 $allowed = true;
 
 function __( string $text, string $domain ): string { return $text; }
+function esc_attr( string $text ): string { return htmlspecialchars( $text, ENT_QUOTES ); }
+function esc_html( string $text ): string { return htmlspecialchars( $text, ENT_QUOTES ); }
+function sanitize_key( string $text ): string { return preg_replace( '/[^a-z0-9_-]/', '', strtolower( $text ) ); }
+function wp_unslash( string $text ): string { return stripslashes( $text ); }
 function is_wp_error( mixed $value ): bool { return $value instanceof WP_Error; }
 function wp_json_encode( mixed $value ): string|false { return json_encode( $value ); }
 function get_option( string $name, mixed $default = false ): mixed { return $GLOBALS['options'][ $name ] ?? $default; }
@@ -98,7 +103,7 @@ function wp_check_filetype( string $file, array $mimes ): array { return array( 
 function wp_image_editor_supports( array $args ): bool { return true; }
 function wp_parse_url( string $url ): array|false { return parse_url( $url ); }
 
-foreach ( array( 'api', 'connection', 'media', 'operations', 'processing', 'project-library', 'queue', 'worker' ) as $module ) {
+foreach ( array( 'admin', 'api', 'connection', 'media', 'operations', 'processing', 'project-library', 'queue', 'worker' ) as $module ) {
 	require __DIR__ . '/../includes/class-' . $module . '.php';
 }
 
@@ -158,6 +163,19 @@ expect( true === Connection::connect( '' ), 'Verified configuration key must con
 $connection = Connection::current();
 expect( $project === $connection['project'] && '' === get_option( Connection::OPTION )['ciphertext'], 'Configured keys must remain outside the database.' );
 expect( 'https://api.imazeo.com/v1/api-key/context' === $requests[0][0] && 0 === $requests[0][1]['redirection'], 'Connection must use pinned origin and reject redirects.' );
+$http[] = response( 'Playground could not serve the request.', 400, array( 'content-type' => 'text/plain' ) );
+$failed_connection = Connection::connect( '' );
+expect( is_wp_error( $failed_connection ) && 'playground_connection' === $failed_connection->get_error_code(), 'Identify the Playground connection failure.' );
+expect( $connection === Connection::current(), 'A failed verification must preserve the existing connection.' );
+$_GET['imazeo_notice'] = ( new ReflectionMethod( Admin::class, 'error_code' ) )->invoke( null, $failed_connection );
+ob_start();
+( new ReflectionMethod( Admin::class, 'notice' ) )->invoke( null );
+$notice = ob_get_clean();
+unset( $_GET['imazeo_notice'] );
+expect( str_contains( $notice, 'Connect from a local or hosted WordPress site.' ) && ! str_contains( $notice, IMAZEO_API_KEY ), 'The settings notice must explain how to proceed without exposing the key.' );
+$http[] = response( '{"success":false,"error":{"code":"API_KEY_INVALID"}}', 401, array( 'content-type' => 'application/json' ) );
+$failed_connection = Connection::connect( '' );
+expect( is_wp_error( $failed_connection ) && 'remote' === $failed_connection->get_error_code() && 401 === $failed_connection->get_error_data()['status'], 'Preserve API key rejection handling.' );
 expect( is_wp_error( Media::read( 1, 8 ) ) && is_wp_error( Media::read( 2, 7 ) ) && is_wp_error( Media::read( 4, 7 ) ), 'Reject foreign, private and out-of-root attachments.' );
 $source = Media::read( 1, 7 );
 expect( is_array( $source ), 'Read a local editable JPEG.' );

@@ -923,6 +923,10 @@ msgstr ""
 msgid "When an administrator connects Imazeo, this site sends the configured project API key to Imazeo. Approving a job can send files, URLs, text and processing choices. Uploaded originals and saved outputs may be retained in the Imazeo project. WordPress stores the imported media and limited job history. Dynamic QR links use Imazeo redirects and can collect scan analytics when enabled."
 msgstr ""
 
+#: includes/class-admin.php:385 includes/class-api.php:240
+msgid "WordPress Playground could not send the project key to Imazeo. Connect from a local or hosted WordPress site."
+msgstr ""
+
 #: includes/class-admin.php:68
 msgid "WordPress configuration supplies the key. Connect to verify it and authorize use on this site."
 msgstr ""
