@@ -24,24 +24,18 @@ checks to pass before making the release tag.
    with that password. Configure the environment's deployment branch rule for
    **Branch** `main`. [WordPress.org SVN password](https://profiles.wordpress.org/me/profile/edit/group/3/?screen=svn-password) ·
    [GitHub environments](https://github.com/Imazeohq/imazeo-wordpress/settings/environments)
-2. From a clean checkout of the WordPress repository, confirm the version and
-   publish the Git tag after reviewing the merged commit on `main`.
-
-   ~~~sh
-   git switch main
-   git pull --ff-only origin main
-   python scripts/release_version.py current
-   git log -1 --oneline
-   git tag -a v1.1.0 -m "Imazeo WordPress 1.1.0"
-   git push origin refs/tags/v1.1.0
-   ~~~
-
-3. Wait for **WordPress plugin checks** on tag `v1.1.0`. The run tests the
-   plugin, runs Plugin Check and provides the `imazeo-wordpress` artifact.
-   Download and extract the artifact. Use its `imazeo-1.1.0.zip` to confirm
-   activation on a disposable site. If creating a GitHub Release, select the
-   existing tag `v1.1.0` and attach the checked ZIP and `SHA256SUMS`.
-   [WordPress plugin checks](https://github.com/Imazeohq/imazeo-wordpress/actions/workflows/ci.yml)
+2. Open **Create WordPress release → Run workflow** on branch `main`. Select
+   **current** and leave confirmation unchecked. The run summary should show
+   plugin version `1.1.0`, Git tag `v1.1.0`, and SVN tag `1.1.0`.
+   [Create WordPress release](https://github.com/Imazeohq/imazeo-wordpress/actions/workflows/release.yml)
+3. Start another run with **current** and confirmation checked. The workflow
+   runs unit tests, the WordPress integration matrix and Plugin Check. After
+   the checks pass, it creates Git tag `v1.1.0` and GitHub Release
+   **Imazeo 1.1.0** with `imazeo-1.1.0.zip` and `SHA256SUMS`. Use the ZIP
+   to confirm activation on a disposable site. The run summary links to the
+   GitHub Release. If the tag push succeeded and the GitHub Release job
+   failed, use **Re-run failed jobs** from the same run.
+   [GitHub releases](https://github.com/Imazeohq/imazeo-wordpress/releases)
 4. Open **WordPress.org SVN → Run workflow**. Select branch `main`, enter
    `v1.1.0` in **Git release tag on main**, and leave **Commit the approved
    version to WordPress.org SVN** unchecked for the dry run. Review the log.
@@ -66,21 +60,30 @@ breaking change can include raising the minimum WordPress or PHP requirement.
 Use the `v` prefix for Git tags. The plugin version and SVN tag use the
 numeric version without that prefix.
 
-Run the helper on the feature or release branch before merging. The first
-command previews the patch version. The second synchronizes the plugin
-header, readme stable tag, translation template and media picker script
-version. Substitute `minor` or `major` if that matches the changes.
+Choose **patch**, **minor** or **major** in **Create WordPress release** with
+confirmation unchecked to preview the version. Add release notes for that
+version to `CHANGELOG.md` and the `readme.txt` changelog and merge them into
+`main`. Run the same option with confirmation checked. The workflow updates
+the plugin header, readme stable tag, translation template and media picker
+script version. After the checks pass, it commits the version on `main`,
+creates the annotated tag, and attaches the checked ZIP to the GitHub Release.
+GitHub branch rules must allow the release workflow to write the bump commit to
+`main`. For branches that require version changes through PRs, prepare the
+version on the feature branch and select **current** after merging.
+
+To prepare a patch version locally, preview and then apply it with the same
+helper the workflow uses.
 
 ~~~sh
 python scripts/release_version.py patch
 python scripts/release_version.py patch --apply
 ~~~
 
-Add the release notes under the new version in `CHANGELOG.md` and the
-`readme.txt` changelog, then preview the tagged package. For a patch after
-`1.1.0`, use `python scripts/package.py --tag v1.1.1`. Apply the same
-tag, CI, dry run and release steps as the first release. Update `Tested up to`
-after the integration matrix passes on a newer WordPress release series.
+Add the release notes under the selected version in both changelogs. For a
+patch after `1.1.0`, check the ZIP with `python scripts/package.py --tag v1.1.1`.
+Run **WordPress.org SVN** with the new Git tag when ready to publish. Update
+`Tested up to` after the integration matrix passes on a newer WordPress
+release series.
 [Plugin readme handbook](https://developer.wordpress.org/plugins/wordpress-org/how-your-readme-txt-works/)
 
 ## Manual SVN release

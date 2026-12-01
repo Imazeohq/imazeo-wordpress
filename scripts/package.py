@@ -74,7 +74,7 @@ def package(tag: str | None) -> Path:
         if any(plugin.read(f"imazeo/{name}") != data for name, data in contents.items()):
             raise ValueError("The archive content differs from the staged plugin.")
     checksum = hashlib.sha256(archive.read_bytes()).hexdigest()
-    (build / "SHA256SUMS").write_text(f"{checksum}  {archive.name}\n", encoding="ascii")
+    (build / "SHA256SUMS").write_text(f"{checksum}  {archive.name}\n", encoding="ascii", newline="\n")
     return archive
 
 
