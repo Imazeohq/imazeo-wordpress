@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
-- Explain when WordPress Playground cannot send the project key to Imazeo, and how to connect from a local or hosted site.
-- Refresh the WordPress.org listing with new description and installation copy, a Playground FAQ, screenshots, and banners.
+- Added a browser for saved project outputs in the Imazeo Project Library, with options to download and import supported files.
+- Updated Word document (DOCX) preview processing.
+- Added connection guidance when WordPress Playground blocks a request to Imazeo.
+- Refreshed the WordPress.org listing with setup guidance, screenshots, and banners.
 
 ## 1.1.0
 
