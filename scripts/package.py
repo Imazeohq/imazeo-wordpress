@@ -6,7 +6,8 @@ import re
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-ROOT = Path(__file__).resolve().parents[1]
+from release_version import ROOT, read_version
+
 FILES = (
     "imazeo.php",
     "uninstall.php",
@@ -31,14 +32,16 @@ FILES = (
 
 
 def package(tag: str | None) -> Path:
-    header = (ROOT / "imazeo.php").read_text(encoding="utf-8")
-    readme = (ROOT / "readme.txt").read_text(encoding="utf-8")
-    version = re.search(r"^ \* Version: (\d+\.\d+\.\d+)$", header, re.MULTILINE)
-    stable = re.search(r"^Stable tag: (\d+\.\d+\.\d+)$", readme, re.MULTILINE)
-    if not version or not stable or version[1] != stable[1]:
-        raise ValueError("The plugin version and stable tag must agree.")
-    if tag is not None and tag != f"v{version[1]}":
-        raise ValueError("The release ref must match the plugin version.")
+    version, sources = read_version(ROOT)
+    if tag is not None:
+        if tag != f"v{version}":
+            raise ValueError("The release ref must match the plugin version.")
+        notes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        listing_notes = sources["readme.txt"].partition("== Changelog ==")[2]
+        if not re.search(rf"^## {re.escape(version)}$", notes, re.MULTILINE):
+            raise ValueError(f"Add {version} release notes to CHANGELOG.md.")
+        if not re.search(rf"^= {re.escape(version)} =$", listing_notes, re.MULTILINE):
+            raise ValueError(f"Add {version} release notes to the readme.txt changelog.")
 
     build = ROOT / "build"
     staging = build / "imazeo"
@@ -57,7 +60,7 @@ def package(tag: str | None) -> Path:
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
 
-    archive = build / f"imazeo-{version[1]}.zip"
+    archive = build / f"imazeo-{version}.zip"
     with ZipFile(archive, "w") as plugin:
         for relative, data in sorted(contents.items()):
             entry = ZipInfo(f"imazeo/{relative}")
@@ -78,4 +81,8 @@ def package(tag: str | None) -> Path:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="Require a matching Git release tag.")
-    print(package(parser.parse_args().tag))
+    args = parser.parse_args()
+    try:
+        print(package(args.tag))
+    except ValueError as error:
+        parser.error(str(error))

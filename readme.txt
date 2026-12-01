@@ -25,7 +25,7 @@ The plugin is free and open source. Processing runs on the Imazeo service, subje
 
 == Installation ==
 
-1. Upload the installable ZIP through **Plugins → Add New → Upload Plugin**, then activate Imazeo.
+1. In **Plugins → Add New**, search for **Imazeo**, install the plugin, and activate it.
 2. Open **Settings → Imazeo**. Get a project API key from the [Imazeo customer portal](https://app.imazeo.com/), review the authorization, and connect the project.
 3. Choose **Process with Imazeo** from the Media Library list, or open **Media → Create with Imazeo** to select a workflow.
 4. Review the credit ceiling and approve the request. Open **Media → Imazeo Processing Queue** to see progress and access the result.

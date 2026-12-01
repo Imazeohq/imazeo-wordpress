@@ -4,7 +4,7 @@ Imazeo connects WordPress to your Imazeo project for image processing, PDFs, Off
 
 ## Install and use
 
-1. Upload the installable ZIP in **Plugins → Add New → Upload Plugin** and activate Imazeo.
+1. In WordPress, open **Plugins → Add New** and search for **Imazeo**. Install and activate the plugin. [WordPress Plugin Directory](https://wordpress.org/plugins/imazeo/)
 2. In **Settings → Imazeo**, connect a project key and review what the plugin sends to the service. [Imazeo customer portal](https://app.imazeo.com/)
 3. Start with **Process with Imazeo** from a Media Library row, bulk action or attachment editor. For a public URL, QR code or barcode, open **Media → Create with Imazeo** directly.
 4. Choose the processing options, review the credit ceiling, and approve. Follow the job in **Media → Imazeo Processing Queue**, then open the result in the Media Library.
@@ -31,4 +31,4 @@ Imazeo requires WordPress 6.5 or later, PHP 8.2 or later, HTTPS access to the Im
 
 The plugin is free and GPL-licensed. Imazeo service usage is subject to the connected project's existing plan, storage and credits. Review the data sent in [the plugin readme](readme.txt). [Imazeo](https://imazeo.com/) · [API documentation](https://imazeo.com/docs/) · [Service terms](https://imazeo.com/legal/terms/) · [Privacy notice](https://imazeo.com/legal/privacy/)
 
-[Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [API coverage](docs/api-coverage.md) · [Publishing](docs/releasing.md) · [Security](SECURITY.md)
+[Contributing](CONTRIBUTING.md) · [Architecture](docs/architecture.md) · [API coverage](docs/api-coverage.md) · [Releasing](docs/releasing.md) · [Security](SECURITY.md)

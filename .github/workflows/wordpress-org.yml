@@ -3,6 +3,10 @@ name: WordPress.org SVN
 on:
   workflow_dispatch:
     inputs:
+      tag:
+        description: Git release tag on main (for example, v1.1.0)
+        required: true
+        type: string
       publish:
         description: Commit the approved version to WordPress.org SVN
         required: true
@@ -18,19 +22,28 @@ concurrency:
 
 jobs:
   svn:
-    if: github.repository == 'Imazeohq/imazeo-wordpress' && github.ref_type == 'tag'
+    if: github.repository == 'Imazeohq/imazeo-wordpress' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: wordpress-org
     steps:
+      - name: Check tag format
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          ref: refs/tags/${{ inputs.tag }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify and stage the approved tag
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
         run: |
           git merge-base --is-ancestor HEAD origin/main
-          python3 scripts/package.py --tag "$GITHUB_REF_NAME"
+          python3 scripts/package.py --tag "$RELEASE_TAG"
+          printf 'VERSION=%s\n' "${RELEASE_TAG#v}" >> "$GITHUB_ENV"
       - name: Deploy the staged plugin to SVN
         uses: 10up/action-wordpress-plugin-deploy@54bd289b8525fd23a5c365ec369185f2966529c2 # 2.3.0
         with:
@@ -38,5 +51,5 @@ jobs:
         env:
           SLUG: imazeo
           BUILD_DIR: build/imazeo
-          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_USERNAME: imazeo
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}

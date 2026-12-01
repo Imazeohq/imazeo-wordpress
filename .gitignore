@@ -5,3 +5,5 @@
 /.env.*
 /.phpunit.result.cache
 /.phpunit.cache/
+__pycache__/
+*.pyc

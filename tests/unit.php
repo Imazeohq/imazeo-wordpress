@@ -228,8 +228,9 @@ expect( is_wp_error( $e ) && 'credit_insufficient' === $e->get_error_code() && !
 
 $catalog = Operations::all();
 $workflow_operations = array_unique( array_merge( array( 'ApiKeyContextController_context' ), array_column( Operations::tasks(), 1 ), array_keys( Project_Library::commands() ) ) );
-expect( 45 === count( $catalog ) && ! array_diff( array_keys( $catalog ), $workflow_operations ) && ! array_diff( $workflow_operations, array_keys( $catalog ) ), 'Every deployed project-key operation must map to a WordPress workflow.' );
-expect( '/projects/{projectId}/conversions' === $catalog['ConversionsController_create']['path'], 'Use the deployed DOCX route.' );
+expect( 46 === count( $catalog ) && ! array_diff( array_keys( $catalog ), $workflow_operations ) && ! array_diff( $workflow_operations, array_keys( $catalog ) ), 'Every reviewed project-key operation must map to a WordPress workflow.' );
+$docx = $catalog[ Operations::tasks()['docx'][1] ];
+expect( 'POST' === $docx['method'] && '/projects/{projectId}/conversions/docx' === $docx['path'] && $docx['multipart'], 'Submit DOCX as multipart to the engine route.' );
 expect( 3 === Operations::units( 'pdf_render', array( 'rangeStart' => 4, 'rangeEnd' => 6 ) ) && 10 === Operations::units( 'pdf_render', array( 'all' => true ) ), 'Review the correct upper bound for rendered pages.' );
 expect( is_wp_error( Operations::units( 'pdf_render', array( 'pages' => '1,1' ) ) ) && is_wp_error( Operations::units( 'pdf_render', array( 'all' => true, 'pages' => '1,2' ) ) ), 'Reject ambiguous PDF selections.' );
 expect( Operations::url( 'https://example.com/page' ) && ! Operations::url( 'http://127.0.0.1/' ) && ! Operations::url( 'http://127.000.0.1/' ) && ! Operations::url( 'https://name:secret@example.com/' ), 'A public URL field should reject private literals and credentials before quoting.' );
@@ -239,6 +240,15 @@ $fields = Operations::fields( $schema['body'], array( 'transform' => array( 'cro
 expect( is_array( $fields ) && 0 === $fields['transform']['crop']['left'] && false === $fields['transform']['flip'] && ! isset( $fields['url'] ), 'Preserve typed nested options and keep the image source outside generic controls.' );
 expect( is_wp_error( Operations::fields( $schema['body'], array( 'transform' => array( 'crop' => array_diff_key( $crop, array( 'top' => true ) ) ) ) ) ), 'Reject incomplete pixel crop.' );
 $api = new Api( IMAZEO_API_KEY );
+$http[] = response( '{"success":true,"data":[],"meta":{"page":2,"pages":3,"total":7}}', 200, array( 'content-type' => 'application/json' ) );
+$result = $api->call( 'OutputsController_list', $project, '', array( 'page' => 2, 'scope' => 'generated', 'type' => 'docx' ) );
+$request = end( $requests );
+expect( str_ends_with( $request[0], "/projects/$project/outputs?page=2&scope=generated&type=docx" ) && 3 === $result['meta']['pages'], 'List filtered project outputs and retain pagination.' );
+$related_output = new ReflectionMethod( Project_Library::class, 'related' );
+foreach ( array( 'original' => 'ImagesController_content', 'transform' => 'TransformsController_content', 'docx' => 'ToolArtifactsController_content', 'image_transform' => 'ToolArtifactsController_content' ) as $kind => $download_operation ) {
+	expect( in_array( $download_operation, $related_output->invoke( null, 'OutputsController_list', array( 'kind' => $kind ) ), true ), 'Use the download operation for the listed output kind.' );
+}
+expect( array() === $related_output->invoke( null, 'OutputsController_list', array( 'kind' => 'unknown' ) ), 'Leave unknown output kinds without record actions.' );
 $conditional_tag = '"' . str_repeat( 'a', 64 ) . '"';
 $http[] = response( '', 304 );
 $result = $api->call( 'TransformsController_content', $project, wp_generate_uuid4(), array(), array(), array(), array( 'If-None-Match' => $conditional_tag, 'X-API-Key' => 'must-not-override' ) );
