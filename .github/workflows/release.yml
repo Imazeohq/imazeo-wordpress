@@ -1,0 +1,149 @@
+name: Create WordPress release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Select current for the first release or an already prepared version
+        required: true
+        type: choice
+        default: current
+        options: [current, patch, minor, major]
+      confirm:
+        description: Create the Git tag and GitHub Release (leave unchecked for a preview)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wordpress-github-release
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: github.repository == 'Imazeohq/imazeo-wordpress' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Preview and check the release tag
+        id: version
+        env:
+          RELEASE_BUMP: ${{ inputs.bump }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          if [[ "$(git rev-parse refs/remotes/origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed after this run started. Start a new run from main."
+            exit 1
+          fi
+          tag="$(python3 scripts/release_version.py "$RELEASE_BUMP" --tag-only)"
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            echo "::error::Git tag $tag already exists. Use that tag for WordPress.org or choose a new version."
+            exit 1
+          fi
+          printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
+          printf 'Plugin version **%s**, Git tag **%s**, SVN tag **%s**.\n' "${tag#v}" "$tag" "${tag#v}" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$CONFIRM" != true ]]; then
+            echo 'Preview only. Ensure both changelogs have notes for this version, then run again with confirmation.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  checks:
+    if: inputs.confirm
+    needs: plan
+    uses: ./.github/workflows/ci.yml
+    with:
+      release_bump: ${{ inputs.bump }}
+      release_tag: ${{ needs.plan.outputs.tag }}
+
+  tag:
+    needs: [plan, checks]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imazeo-wordpress
+          path: verified
+      - name: Commit the version and push the checked tag
+        env:
+          RELEASE_BUMP: ${{ inputs.bump }}
+          RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          if [[ "$(git rev-parse refs/remotes/origin/main)" != "$GITHUB_SHA" ]]; then
+            echo "::error::main changed during the checks. Start a new run from main."
+            exit 1
+          fi
+          (cd verified && sha256sum --check SHA256SUMS)
+          if [[ "$RELEASE_BUMP" != current ]]; then
+            python3 scripts/release_version.py "$RELEASE_BUMP" --apply
+          fi
+          python3 scripts/package.py --tag "$RELEASE_TAG"
+          if ! cmp -s build/SHA256SUMS verified/SHA256SUMS; then
+            echo "::error::The package from the release source differs from the checked ZIP."
+            exit 1
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [[ "$RELEASE_BUMP" != current ]]; then
+            git add -- imazeo.php readme.txt languages/imazeo.pot includes/class-workspace.php
+            git commit -m "Release Imazeo WordPress ${RELEASE_TAG#v}"
+          fi
+          git tag -a "$RELEASE_TAG" -m "Imazeo WordPress ${RELEASE_TAG#v}"
+          git push --atomic --no-follow-tags origin HEAD:refs/heads/main "refs/tags/$RELEASE_TAG"
+
+  github-release:
+    needs: [plan, tag]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: refs/tags/${{ needs.plan.outputs.tag }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: imazeo-wordpress
+          path: verified
+      - name: Create the GitHub Release with the checked ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          (cd verified && sha256sum --check SHA256SUMS)
+          files=("verified/imazeo-$version.zip" "verified/SHA256SUMS")
+          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / && found { exit } found' \
+            CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets,isDraft > "$RUNNER_TEMP/release.json"; then
+            for file in "${files[@]}"; do
+              if ! jq -e --arg name "${file##*/}" '.assets[] | select(.name == $name)' "$RUNNER_TEMP/release.json" > /dev/null; then
+                gh release upload "$RELEASE_TAG" "$file" --repo "$GITHUB_REPOSITORY"
+              fi
+            done
+            if jq -e '.isDraft' "$RUNNER_TEMP/release.json" > /dev/null; then
+              gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+            fi
+          else
+            gh release create "$RELEASE_TAG" "${files[@]}" --verify-tag --repo "$GITHUB_REPOSITORY" \
+              --title "Imazeo $version" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+          printf '[GitHub Release](%s/%s/releases/tag/%s) is ready. Use that tag in **WordPress.org SVN** to publish to the directory.\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"

@@ -45,6 +45,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bump", choices=("current", "patch", "minor", "major"))
     parser.add_argument("--apply", action="store_true", help="Write the selected bump to the version fields.")
+    parser.add_argument("--tag-only", action="store_true", help="Print the Git tag for the selected version.")
     args = parser.parse_args()
     if args.apply and args.bump == "current":
         parser.error("The current version already matches the release fields.")
@@ -61,6 +62,9 @@ def main() -> None:
     except ValueError as error:
         parser.error(str(error))
 
+    if args.tag_only:
+        print(f"v{selected}")
+        return
     print(f"Plugin version {selected} | Git tag v{selected} | SVN tag {selected}")
     if args.apply:
         print("Add release notes to CHANGELOG.md and readme.txt before tagging.")
