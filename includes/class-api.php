@@ -235,7 +235,11 @@ final class Api {
 		}
 		$status = (int) wp_remote_retrieve_response_code( $response );
 		if ( ( $status < 200 || $status > 299 ) && ! ( 304 === $status && $allow_not_modified ) ) {
-			$error = json_decode( wp_remote_retrieve_body( $response ), true );
+			$body = wp_remote_retrieve_body( $response );
+			if ( '/api-key/context' === $path && 400 === $status && 'Playground could not serve the request.' === trim( $body ) ) {
+				return new WP_Error( 'playground_connection', __( 'WordPress Playground could not send the project key to Imazeo. Connect from a local or hosted WordPress site.', 'imazeo' ) );
+			}
+			$error = json_decode( $body, true );
 			$code = $error['error']['code'] ?? '';
 			$insufficient = 402 === $status || 'CREDIT_INSUFFICIENT' === $code;
 			$retry = wp_remote_retrieve_header( $response, 'retry-after' );

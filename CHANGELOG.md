@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Explain when WordPress Playground cannot send the project key to Imazeo, and how to connect from a local or hosted site.
+- Refresh the WordPress.org listing with new description and installation copy, a Playground FAQ, screenshots, and banners.
+
 ## 1.1.0
 
 - Use Imazeo as the plugin name and expand the Media Library workflow beyond WebP copies.
