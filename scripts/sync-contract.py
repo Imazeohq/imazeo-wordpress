@@ -34,7 +34,10 @@ def catalog(source):
                 continue
             content = operation.get("requestBody", {}).get("content", {})
             body = shape(next(iter(content.values()))["schema"]) if content else {}
-            params = [item for item in operation.get("parameters", []) if item["in"] == "query"]
+            params = [
+                item for item in operation.get("parameters", [])
+                if item["in"] == "query" and item["name"] not in ("userId", "projectId")
+            ]
             query = {"type": "object", "required": [p["name"] for p in params if p.get("required")],
                      "properties": {p["name"]: shape(p["schema"]) for p in params}}
             for param in params:
