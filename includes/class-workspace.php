@@ -19,7 +19,7 @@ final class Workspace {
 		add_action( 'admin_enqueue_scripts', static function ( string $hook ): void {
 			if ( 'media_page_' . self::SLUG === $hook || 'media_page_imazeo-project' === $hook ) {
 				wp_enqueue_media();
-				wp_enqueue_script( 'imazeo-media-picker', plugins_url( 'assets/media-picker.js', dirname( __DIR__ ) . '/imazeo.php' ), array( 'media-editor' ), '1.1.0', true );
+				wp_enqueue_script( 'imazeo-media-picker', plugins_url( 'assets/media-picker.js', dirname( __DIR__ ) . '/imazeo.php' ), array( 'media-editor' ), '1.2.0', true );
 			}
 		} );
 		add_action( 'admin_post_imazeo_review_media', array( self::class, 'review' ) );
