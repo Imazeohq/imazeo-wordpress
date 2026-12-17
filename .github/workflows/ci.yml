@@ -84,7 +84,14 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: mysqli, gd, openssl
           coverage: none
-          tools: wp-cli:2.12.0
+      - name: Install and verify WP-CLI
+        run: |
+          wp_cli="$RUNNER_TEMP/wp-cli.phar"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar \
+            --output "$wp_cli"
+          printf '%s  %s\n' ce34ddd838f7351d6759068d09793f26755463b4a4610a5a5c0a97b68220d85c "$wp_cli" | sha256sum --check
+          php "$wp_cli" --version
       - run: python3 scripts/package.py
       - name: Install and test the packaged plugin
         env:
@@ -92,7 +99,14 @@ jobs:
           DB_PORT: ${{ job.services.database.ports['3306'] }}
         run: |
           wp_site="$RUNNER_TEMP/wordpress"
-          wp core download --path="$wp_site" --version="$WP_VERSION"
+          wp() {
+            php "$RUNNER_TEMP/wp-cli.phar" "$@"
+          }
+          # WP-CLI 2.12 can truncate long paths when extracting the WordPress 7 tarball.
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://downloads.wordpress.org/release/wordpress-$WP_VERSION.zip" \
+            --output "$RUNNER_TEMP/wordpress.zip"
+          unzip -q "$RUNNER_TEMP/wordpress.zip" -d "$RUNNER_TEMP"
           wp config create --path="$wp_site" --dbname=imazeo_test --dbuser=wordpress \
             --dbpass=app-fixture-user --dbhost="127.0.0.1:$DB_PORT" --skip-salts
           wp config set --path="$wp_site" AUTH_KEY "$(php -r 'echo bin2hex(random_bytes(32));')"
