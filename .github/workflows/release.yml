@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Select current for the first release or an already prepared version
+        description: Select current for a version already prepared in the repository
         required: true
         type: choice
         default: current
@@ -101,7 +101,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [[ "$RELEASE_BUMP" != current ]]; then
-            git add -- imazeo.php readme.txt languages/imazeo.pot includes/class-workspace.php
+            git add -- imazeo.php readme.txt languages/imazeo.pot includes/class-workspace.php includes/class-navigation.php
             git commit -m "Release Imazeo WordPress ${RELEASE_TAG#v}"
           fi
           git tag -a "$RELEASE_TAG" -m "Imazeo WordPress ${RELEASE_TAG#v}"

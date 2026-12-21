@@ -30,7 +30,7 @@ final class Api {
 		return self::is_uuid( $data['projectId'] ?? null ) ? $data : self::invalid();
 	}
 
-	/** Quote the processing cost of one uploaded image. */
+	/** Request the cost ceiling for the selected operation and units. */
 	public function quote( string $project, string $kind = self::KIND, int $units = 1, bool $remote = false ): array|WP_Error {
 		$input = array( 'kind' => $kind, 'units' => $units );
 		if ( $remote ) {
@@ -59,6 +59,9 @@ final class Api {
 			return self::invalid();
 		}
 		$path = strtr( $route['path'], array( '{projectId}' => $project, '{id}' => $id ) );
+		if ( array_diff_key( $query, $route['query']['properties'] ) || array_filter( $query, static fn( $value ) => ! is_scalar( $value ) ) ) {
+			return self::invalid();
+		}
 		if ( $query ) {
 			$query = array_map( static fn( $value ) => is_bool( $value ) ? ( $value ? 'true' : 'false' ) : $value, $query );
 			$path .= '?' . http_build_query( $query, '', '&', PHP_QUERY_RFC3986 );
@@ -66,14 +69,34 @@ final class Api {
 		$args = array(
 			'headers' => array_intersect_key( $headers, array_fill_keys( array( 'Idempotency-Key', 'X-Quote-ID', 'If-None-Match' ), true ) ),
 			'limit_response_size' => self::MAX_RESULT + 1,
-			'timeout' => 'GET' === $route['method'] ? 15 : 23,
+			'timeout' => 'GET' === $route['method'] ? 15 : ( isset( $headers['X-Quote-ID'] ) ? 120 : 23 ),
 			'allow_not_modified' => 'TransformsController_content' === $operation,
 		);
 		if ( $route['multipart'] ) {
 			$boundary = 'imazeo-' . str_replace( '-', '', wp_generate_uuid4() );
 			$multipart = '';
 			$size = 0;
+			foreach ( $body as $name => $value ) {
+				if ( ! isset( $route['body']['properties'][ $name ] ) || in_array( $name, array( 'image', 'file' ), true ) || ! is_scalar( $value ) ) {
+					return self::invalid();
+				}
+				if ( is_bool( $value ) ) {
+					$value = $value ? 'true' : 'false';
+				}
+				$multipart .= "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n";
+			}
+			$counts = array( 'file' => 0, 'image' => 0 );
 			foreach ( $files as $file ) {
+				$field = $file['field'] ?? 'file';
+				if ( ! isset( $counts[ $field ], $route['body']['properties'][ $field ] ) ) {
+					return self::invalid();
+				}
+				$schema = $route['body']['properties'][ $field ];
+				$multiple = 'array' === ( $schema['type'] ?? '' ) || in_array( 'array', array_column( $schema['oneOf'] ?? array(), 'type' ), true );
+				$limit = $multiple ? Queue::MAX_BATCH : 1;
+				if ( ++$counts[ $field ] > $limit ) {
+					return self::invalid();
+				}
 				if ( ! preg_match( '/\A[a-z0-9.-]+\z/', $file['name'] ) || ! preg_match( '~\A[a-z0-9.+-]+/[a-z0-9.+-]+\z~', $file['mime'] ) ) {
 					return self::invalid();
 				}
@@ -81,13 +104,10 @@ final class Api {
 				if ( $size > self::MAX_BYTES ) {
 					return new WP_Error( 'size', __( 'The selected files exceed the WordPress transfer limit.', 'imazeo' ) );
 				}
-				$multipart .= "--$boundary\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" . $file['name'] . "\"\r\nContent-Type: " . $file['mime'] . "\r\n\r\n" . $file['bytes'] . "\r\n";
+				$multipart .= "--$boundary\r\nContent-Disposition: form-data; name=\"$field\"; filename=\"" . $file['name'] . "\"\r\nContent-Type: " . $file['mime'] . "\r\n\r\n" . $file['bytes'] . "\r\n";
 			}
-			foreach ( $body as $name => $value ) {
-				if ( ! isset( $route['body']['properties'][ $name ] ) || 'file' === $name || ! is_scalar( $value ) ) {
-					return self::invalid();
-				}
-				$multipart .= "--$boundary\r\nContent-Disposition: form-data; name=\"$name\"\r\n\r\n$value\r\n";
+			if ( ! $counts['file'] || ( 'PdfController_pdfWatermark' === $operation && ( 'image' === ( $query['type'] ?? '' ) ) !== ( 1 === $counts['image'] ) ) ) {
+				return self::invalid();
 			}
 			$args['body'] = $multipart . "--$boundary--\r\n";
 			$args['headers']['Content-Type'] = 'multipart/form-data; boundary=' . $boundary;
@@ -249,6 +269,16 @@ final class Api {
 				match ( true ) {
 					$insufficient => __( 'The Imazeo project has insufficient processing credits.', 'imazeo' ),
 					401 === $status, 403 === $status => __( 'Imazeo denied access. Check the project key, plan and permissions.', 'imazeo' ),
+					'PDF_PASSWORD_REQUIRED' === $code => __( 'Check the PDF password and review the file again.', 'imazeo' ),
+					'PDF_OWNER_PASSWORD_REQUIRED' === $code => __( 'Use the owner password to unlock this restricted PDF.', 'imazeo' ),
+					'PDF_NOT_ENCRYPTED' === $code => __( 'This PDF already opens without a password.', 'imazeo' ),
+					'PDF_ENCRYPTED' === $code => __( 'Unlock the PDF before using this tool.', 'imazeo' ),
+					'PDF_IMAGES_EMPTY' === $code => __( 'No embedded images were found on the selected pages.', 'imazeo' ),
+					'PDF_OCR_ALREADY_SEARCHABLE' === $code => __( 'The selected pages already have searchable text. Try Extract text.', 'imazeo' ),
+					'PDF_FORM_VALUES' === $code, 'PDF_FORM_FIELD_READ_ONLY' === $code => __( 'Inspect the PDF again and change only editable fields using their available values.', 'imazeo' ),
+					'PDF_REDACT_SIGNED' === $code, 'PDF_OCR_SIGNED' === $code => __( 'Choose an unsigned copy of the PDF for this operation.', 'imazeo' ),
+					'PDF_PAGE_LIMIT_EXCEEDED' === $code => __( 'Reduce the number of PDF pages and review the selection again.', 'imazeo' ),
+					is_string( $code ) && str_starts_with( $code, 'PDF_' ) && str_ends_with( $code, '_RANGE_INVALID' ) => __( 'Check the page ranges against the PDF page count.', 'imazeo' ),
 					413 === $status => __( 'The media exceeds an Imazeo plan or request limit.', 'imazeo' ),
 					429 === $status => __( 'Imazeo is limiting requests. Wait before submitting more work.', 'imazeo' ),
 					'QUOTE_EXPIRED' === $code => __( 'The credit quote expired. Review a new quote before submitting.', 'imazeo' ),

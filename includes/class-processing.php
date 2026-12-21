@@ -46,6 +46,10 @@ final class Processing {
 				return;
 			}
 		}
+		if ( ! empty( $job['watermark'] ) && ! Media::eligible( $job['watermark'], $job['user'], 'image' ) ) {
+			self::fail( $job, __( 'The watermark is no longer available.', 'imazeo' ) );
+			return;
+		}
 		if ( 'polling' === $job['state'] ) {
 			self::poll( $job, $api );
 			return;
@@ -59,7 +63,7 @@ final class Processing {
 			self::fail( $job, $files->get_error_message() );
 			return;
 		}
-		if ( 'image' === $job['task'] && $files && empty( $job['image'] ) ) {
+		if ( 'image' === $spec[3] && $files && empty( $job['image'] ) ) {
 			if ( ! Connection::still_connected( $job['generation'] ) ) {
 				self::fail( $job, __( 'The project connection changed. Review the request again.', 'imazeo' ) );
 				return;
@@ -73,8 +77,20 @@ final class Processing {
 			Queue::save( $job, array( 'state' => 'ready', 'image' => $id ) );
 			return;
 		}
-		$body = $job['body'];
-		if ( 'image' === $job['task'] && $files ) {
+		$body = Document::payload( $job );
+		if ( is_wp_error( $body ) ) {
+			self::fail( $job, $body->get_error_message() );
+			return;
+		}
+		if ( ! empty( $job['watermark'] ) ) {
+			$mark = Document::watermark( $job['watermark'], $job['user'], strlen( reset( $files )['bytes'] ), $job['mark_hash'] );
+			if ( is_wp_error( $mark ) ) {
+				self::fail( $job, $mark->get_error_message() );
+				return;
+			}
+			$files[] = $mark;
+		}
+		if ( 'image' === $spec[3] && $files ) {
 			$body['imageId'] = $job['image'];
 			$files = array();
 		}
@@ -190,25 +206,21 @@ final class Processing {
 		if ( ! Queue::save( $job, array( 'state' => 'importing' ), false ) ) {
 			return;
 		}
-		$pages = $result['data']['pages'] ?? null;
-		if ( is_array( $pages ) && 'pdf_render' === $job['task'] ) {
-			$items = array();
-			foreach ( array_slice( $pages, 0, Operations::RENDER_LIMIT ) as $page ) {
-				$number = (int) ( $page['pageNumber'] ?? 0 );
-				$encoded = $page['data'] ?? null;
-				$bytes = is_string( $encoded ) ? base64_decode( $encoded, true ) : false; // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decode the documented PDF page result.
-				if ( $number < 1 || ! is_string( $bytes ) || ! is_string( $page['contentType'] ?? null ) ) {
-					self::fail( $job, __( 'Imazeo returned invalid PDF page data.', 'imazeo' ) );
-					return;
-				}
-				$items[ $number ] = array( 'bytes' => $bytes, 'mime' => $page['contentType'] );
+		if ( 'pdf_info' === $job['task'] && isset( $result['data']['pageCount'] ) ) {
+			$metadata = $result['data'];
+			if ( strlen( (string) wp_json_encode( $metadata ) ) > 32768 ) {
+				unset( $metadata['details'] );
 			}
-		} elseif ( isset( $result['bytes'] ) ) {
-			$items = array( 1 => $result );
-		} else {
-			$metadata = $result['data'] ?? array();
-			$metadata = strlen( (string) wp_json_encode( $metadata ) ) <= 32768 ? $metadata : array_intersect_key( $metadata, array( 'pageCount' => true ) );
 			Queue::save( $job, array( 'state' => 'completed', 'data' => $metadata ) );
+			return;
+		}
+		$items = Document::items( $job['task'], $result );
+		if ( is_wp_error( $items ) ) {
+			self::fail( $job, $items->get_error_message() );
+			return;
+		}
+		if ( ! empty( $job['download'] ) || count( $items ) > Operations::RENDER_LIMIT || isset( $result['data']['pdf'] ) ) {
+			self::private_files( $job, $items, $result['data']['firstPage'] ?? null );
 			return;
 		}
 		$outputs = array();
@@ -216,7 +228,7 @@ final class Processing {
 		wp_set_current_user( $job['user'] );
 		try {
 			foreach ( $items as $page => $item ) {
-				$mime = self::result_mime( $item, $job['body']['format'] ?? '' );
+				$mime = self::result_mime( $item, $job['format'] ?? $job['body']['format'] ?? '' );
 				if ( 'image/svg+xml' === $mime ) {
 					$key = self::PRIVATE_PREFIX . $job['id'];
 					if ( strlen( $item['bytes'] ) > 524288 || ( ! set_transient( $key, $item['bytes'], HOUR_IN_SECONDS ) && get_transient( $key ) !== $item['bytes'] ) ) {
@@ -239,6 +251,43 @@ final class Processing {
 			wp_set_current_user( $previous );
 		}
 		Queue::save( $job, array( 'state' => 'completed', 'outputs' => $outputs, 'output' => $outputs[0] ?? 0 ) );
+	}
+
+	/** Keep private outputs out of public uploads. Store only safe, bounded download types. */
+	private static function private_files( array $job, array $items, mixed $preview ): void {
+		$files = array();
+		foreach ( $items as $item ) {
+			$mime = self::result_mime( $item, $job['format'] ?? $job['body']['format'] ?? '' );
+			$extension = match ( $mime ) {
+				'text/plain' => 'txt',
+				'image/svg+xml' => 'svg',
+				default => Media::TYPES[ $mime ] ?? '',
+			};
+			if ( ! $extension || ( 'pdf' === $extension && ! str_starts_with( $item['bytes'], '%PDF-' ) ) ) {
+				self::fail( $job, __( 'The private result has an unsupported format.', 'imazeo' ) );
+				return;
+			}
+			$files[] = array( 'ext' => $extension, 'data' => base64_encode( $item['bytes'] ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Binary attachment transport.
+		}
+		$key = self::PRIVATE_PREFIX . $job['id'];
+		$bundle = array( 'files' => $files );
+		if ( is_string( $preview ) && strlen( $preview ) < 1048576 && str_starts_with( $preview, 'iVBORw0KGgo' ) && preg_match( '/\A[a-zA-Z0-9+\/=]+\z/', $preview ) ) {
+			$bundle['preview'] = $preview;
+		}
+		if ( ! set_transient( $key, $bundle, HOUR_IN_SECONDS ) && get_transient( $key ) !== $bundle ) {
+			self::fail( $job, __( 'WordPress could not store the private download. Check the project for a retained result.', 'imazeo' ) );
+			return;
+		}
+		Queue::save(
+			$job,
+			array(
+				'state'         => 'completed',
+				'private'       => 'files',
+				'private_types' => array_column( $files, 'ext' ),
+				'has_preview'   => isset( $bundle['preview'] ),
+				'expires'       => time() + HOUR_IN_SECONDS,
+			)
+		);
 	}
 
 	/** Infer a binary result from its expected format or raster signature when documented as octet-stream. */

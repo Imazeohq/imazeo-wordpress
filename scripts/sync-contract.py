@@ -1,7 +1,7 @@
 """Extract the project-key operation catalog from a reviewed developer OpenAPI file."""
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 
@@ -30,8 +30,10 @@ def catalog(source):
     operations = {}
     for path, methods in source["paths"].items():
         for method, operation in methods.items():
-            if not any("api-key" in scheme for scheme in operation.get("security", [])):
+            if not any(set(scheme) == {"api-key"} for scheme in operation.get("security", [])):
                 continue
+            if path != "/v1/api-key/context" and not path.startswith("/v1/projects/{projectId}/"):
+                raise ValueError(f"Unexpected project operation: {path}")
             content = operation.get("requestBody", {}).get("content", {})
             body = shape(next(iter(content.values()))["schema"]) if content else {}
             params = [
@@ -54,6 +56,15 @@ def catalog(source):
 
 
 if __name__ == "__main__":
-    document = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8-sig"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("contract", type=Path, help="Reviewed OpenAPI JSON file")
+    parser.add_argument("--check", action="store_true", help="Compare without rewriting the catalog")
+    args = parser.parse_args()
+    document = json.loads(args.contract.read_text(encoding="utf-8-sig"))
     output = Path(__file__).resolve().parents[1] / "includes/operations.json"
-    output.write_text(json.dumps(catalog(document), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    data = json.dumps(catalog(document), ensure_ascii=False, indent=2) + "\n"
+    if args.check:
+        if output.read_text(encoding="utf-8") != data:
+            parser.error("Project operation catalog differs from reviewed API")
+    else:
+        output.write_text(data, encoding="utf-8", newline="\n")

@@ -195,6 +195,7 @@ final class Queue {
 	/** Limit history to its submitter or an administrator who can edit the source. */
 	public static function visible( array $job, int $user ): bool {
 		return ( $user === $job['user'] || user_can( $user, 'manage_options' ) )
+			&& ( empty( $job['watermark'] ) || user_can( $user, 'edit_post', $job['watermark'] ) )
 			&& ! array_filter( $job['ids'] ?? array_filter( array( $job['source'] ?? 0 ) ), static fn( int $id ): bool => ! user_can( $user, 'edit_post', $id ) );
 	}
 
@@ -242,6 +243,16 @@ final class Queue {
 			$old = array_filter( $terminal, static fn( array $job ): bool => $job['updated'] < $now - 30 * DAY_IN_SECONDS );
 			$state['jobs'] = array_diff_key( $state['jobs'], $old, array_slice( $terminal, 75, null, true ) );
 			$result = $change( $state );
+			// History and recovery need identifiers and output format, never the submitted payload.
+			foreach ( $state['jobs'] as &$item ) {
+				if ( ! self::active( $item ) || in_array( $item['state'], array( 'processing', 'importing', 'recover', 'remote', 'polling', 'recovering' ), true ) ) {
+					if ( isset( $item['body']['format'] ) ) {
+						$item['format'] = $item['body']['format'];
+					}
+					unset( $item['sealed'], $item['query'], $item['body'] );
+				}
+			}
+			unset( $item );
 			if ( $state === $original ) {
 				return $result;
 			}

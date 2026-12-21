@@ -67,6 +67,19 @@ final class Connection {
 		return true;
 	}
 
+	public static function can_seal(): bool {
+		return '' !== self::secret() && function_exists( 'openssl_decrypt' );
+	}
+
+	/** Use a separate key for private inputs needed by a background worker. */
+	public static function seal( string $input ): string {
+		return self::encrypt( $input, '/job' );
+	}
+
+	public static function open( string $input ): string {
+		return self::decrypt( $input, '/job' );
+	}
+
 	private static function configured_key(): string {
 		return is_string( IMAZEO_API_KEY ) ? trim( IMAZEO_API_KEY ) : '';
 	}
@@ -75,16 +88,16 @@ final class Connection {
 		return 1 === preg_match( '/\Aimz_[a-f0-9-]{36}\.[A-Za-z0-9_-]{43}\z/', $key );
 	}
 
-	private static function secret(): string {
+	private static function secret( string $purpose = '' ): string {
 		if ( ! function_exists( 'openssl_encrypt' ) || ! defined( 'AUTH_KEY' ) || ! is_string( AUTH_KEY )
 			|| strlen( AUTH_KEY ) < 32 || 'put your unique phrase here' === AUTH_KEY ) {
 			return '';
 		}
-		return hash_hkdf( 'sha256', AUTH_KEY, 32, 'imazeo/wordpress/' . get_current_blog_id() );
+		return hash_hkdf( 'sha256', AUTH_KEY, 32, 'imazeo/wordpress/' . get_current_blog_id() . $purpose );
 	}
 
-	private static function encrypt( string $key ): string {
-		$secret = self::secret();
+	private static function encrypt( string $key, string $purpose = '' ): string {
+		$secret = self::secret( $purpose );
 		if ( '' === $secret ) {
 			return '';
 		}
@@ -94,8 +107,8 @@ final class Connection {
 		return false === $ciphertext ? '' : base64_encode( $iv . $tag . $ciphertext ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode
 	}
 
-	private static function decrypt( string $encoded ): string {
-		$secret = self::secret();
+	private static function decrypt( string $encoded, string $purpose = '' ): string {
+		$secret = self::secret( $purpose );
 		$raw = base64_decode( $encoded, true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Decode the encrypted option.
 		if ( '' === $secret || false === $raw || strlen( $raw ) <= 28 ) {
 			return '';

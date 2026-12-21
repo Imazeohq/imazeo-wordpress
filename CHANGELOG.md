@@ -1,5 +1,7 @@
 # Changelog
 
+Release numbers correspond to the WordPress plugin and its stable directory tags.
+
 ## 1.2.0
 
 - Added a browser for saved project outputs in the Imazeo Project Library, with options to download and import supported files.
