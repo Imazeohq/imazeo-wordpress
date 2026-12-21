@@ -30,6 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.release_bump && '0' || '1' }}
       - name: Apply the release version
         if: inputs.release_bump != '' && inputs.release_bump != 'current'
         run: python3 scripts/release_version.py "$RELEASE_BUMP" --apply
@@ -77,6 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.release_bump && '0' || '1' }}
       - name: Apply the release version
         if: inputs.release_bump != '' && inputs.release_bump != 'current'
         run: python3 scripts/release_version.py "$RELEASE_BUMP" --apply
@@ -127,6 +129,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: ${{ inputs.release_bump && '0' || '1' }}
       - name: Apply the release version
         if: inputs.release_bump != '' && inputs.release_bump != 'current'
         run: python3 scripts/release_version.py "$RELEASE_BUMP" --apply

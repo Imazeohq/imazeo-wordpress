@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,6 +45,65 @@ def next_version(version: str, bump: str) -> str:
     return version
 
 
+def changed_areas(version: str) -> str:
+    """Describe changed components without publishing raw commit messages."""
+    paths = subprocess.check_output(
+        ["git", "diff", "--name-only", f"refs/tags/v{version}", "HEAD", "--"],
+        cwd=ROOT, text=True,
+    ).splitlines()
+    areas = {
+        "admin interface": ["assets/", "includes/class-admin.", "includes/class-navigation.", "includes/class-workspace."],
+        "document processing": ["includes/class-document."],
+        "Media Library integration": ["includes/class-media.", "includes/class-featured-media."],
+        "Project Library": ["includes/class-project-library."],
+        "processing queue": ["includes/class-queue.", "includes/class-worker.", "includes/class-processing."],
+        "API integration": ["includes/class-api.", "includes/class-connection.", "includes/class-operations.", "includes/operations.json"],
+        "plugin initialization and cleanup": ["imazeo.php", "uninstall.php", "includes/class-lifecycle."],
+        "translation template": ["languages/imazeo.pot"],
+        "plugin documentation": ["readme.txt", "README.md", "docs/"],
+    }
+    changed = [area for area, prefixes in areas.items() if any(path.startswith(tuple(prefixes)) for path in paths)]
+    if changed:
+        return "- Updated components: " + ", ".join(changed) + "."
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    url = f"https://github.com/Imazeohq/imazeo-wordpress/compare/v{version}...{commit}"
+    return f"- [Review changes since {version}]({url})."
+
+
+def section(text: str, title: str, boundary: str) -> str:
+    match = re.search(rf"^{re.escape(title)}\n(.*?)(?={boundary}|\Z)", text, re.M | re.S)
+    return match[1].strip() if match else ""
+
+
+def prepare_notes(sources: dict[str, str], version: str, selected: str) -> str:
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    intro, marker, history = sources["readme.txt"].partition("== Changelog ==")
+    if not marker:
+        raise ValueError("Missing readme.txt changelog section.")
+    heading = f"## {selected}"
+    listing = f"= {selected} ="
+
+    published = section(changelog, heading, "^## ")
+    pending = section(changelog, "## Unreleased", "^## ")
+    existing = section(history, listing, "^=+ ")
+    notes = published or pending or re.sub(r"^\* ", "- ", existing, flags=re.M)
+    if not notes:
+        notes = changed_areas(version)
+    if not published:
+        changelog = re.sub(rf"^{re.escape(heading)}$\s*", "", changelog, flags=re.M)
+        if pending:
+            changelog = changelog.replace("## Unreleased\n", heading + "\n", 1)
+        else:
+            start = changelog.index("## ")
+            changelog = changelog[:start] + f"{heading}\n\n{notes}\n\n" + changelog[start:]
+    if not existing:
+        history = re.sub(rf"^{re.escape(listing)}$\s*", "", history, flags=re.M)
+        bullets = re.sub(r"^- ", "* ", notes, flags=re.M)
+        sources["readme.txt"] = f"{intro}{marker}\n\n{listing}\n{bullets}\n\n{history.lstrip()}"
+    sources["CHANGELOG.md"] = changelog
+    return notes
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("bump", choices=("current", "patch", "minor", "major"))
@@ -56,21 +116,24 @@ def main() -> None:
     try:
         version, sources = read_version(ROOT)
         selected = next_version(version, args.bump)
+        if args.tag_only:
+            print(f"v{selected}")
+            return
+        if selected != version:
+            print(prepare_notes(sources, version, selected))
+        else:
+            print(section((ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), f"## {selected}", "^## "))
         if args.apply:
             for name, pattern in FIELDS.items():
                 match = pattern.search(sources[name])
                 start, end = match.span("version")
-                updated = sources[name][:start] + selected + sources[name][end:]
+                sources[name] = sources[name][:start] + selected + sources[name][end:]
+            for name, updated in sources.items():
                 (ROOT / name).write_text(updated, encoding="utf-8", newline="\n")
     except ValueError as error:
         parser.error(str(error))
 
-    if args.tag_only:
-        print(f"v{selected}")
-        return
     print(f"Plugin version {selected} | Git tag v{selected} | SVN tag {selected}")
-    if args.apply:
-        print("Add release notes to CHANGELOG.md and readme.txt before tagging.")
 
 
 if __name__ == "__main__":

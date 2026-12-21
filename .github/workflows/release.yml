@@ -53,7 +53,8 @@ jobs:
           printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
           printf 'Plugin version **%s**, Git tag **%s**, SVN tag **%s**.\n' "${tag#v}" "$tag" "${tag#v}" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$CONFIRM" != true ]]; then
-            echo 'Preview only. Ensure both changelogs have notes for this version, then run again with confirmation.' >> "$GITHUB_STEP_SUMMARY"
+            echo 'Preview only. Review the release notes before confirming.' >> "$GITHUB_STEP_SUMMARY"
+            python3 scripts/release_version.py "$RELEASE_BUMP" >> "$GITHUB_STEP_SUMMARY"
           fi
 
   checks:
@@ -101,7 +102,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [[ "$RELEASE_BUMP" != current ]]; then
-            git add -- imazeo.php readme.txt languages/imazeo.pot includes/class-workspace.php includes/class-navigation.php
+            git add -- CHANGELOG.md imazeo.php readme.txt languages/imazeo.pot includes/class-workspace.php includes/class-navigation.php
             git commit -m "Release Imazeo WordPress ${RELEASE_TAG#v}"
           fi
           git tag -a "$RELEASE_TAG" -m "Imazeo WordPress ${RELEASE_TAG#v}"

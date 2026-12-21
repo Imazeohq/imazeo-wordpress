@@ -2,6 +2,12 @@
 
 Release numbers correspond to the WordPress plugin and its stable directory tags.
 
+## Unreleased
+
+- Create PDFs from images, HTML and websites, and organize pages from multiple PDFs.
+- Inspect PDF pages, edit form fields and metadata, apply redactions and watermarks, and run OCR.
+- Download sensitive results such as unlocked PDFs and extracted text privately from the queue.
+
 ## 1.2.0
 
 - Added a browser for saved project outputs in the Imazeo Project Library, with options to download and import supported files.
