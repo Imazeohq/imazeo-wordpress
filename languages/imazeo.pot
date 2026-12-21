@@ -9,21 +9,37 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Domain: imazeo\n"
 
-#: includes/class-media.php:164
+#: includes/class-media.php:162
 #, php-format
 msgid "%1$s (%2$s)"
 msgstr ""
 
-#: includes/class-admin.php:159
+#: includes/class-workspace.php:86
+msgid "5 MiB per request"
+msgstr ""
+
+#: includes/class-workspace.php:392
+msgid "A PDF password will be sent to Imazeo for this request."
+msgstr ""
+
+#: includes/class-admin.php:168
 msgid "A site administrator can connect an Imazeo project to process media."
 msgstr ""
 
-#: includes/class-workspace.php:41
+#: includes/class-workspace.php:43
 msgid "A site administrator must connect an Imazeo project in Settings → Imazeo."
 msgstr ""
 
-#: includes/class-admin.php:238
+#: includes/class-admin.php:249
 msgid "A worker was interrupted. Check project usage before submitting again."
+msgstr ""
+
+#: includes/class-operations.php:45
+msgid "Add a watermark"
+msgstr ""
+
+#: includes/class-operations.php:46
+msgid "Add page numbers"
 msgstr ""
 
 #: includes/class-processing.php:24
@@ -34,7 +50,7 @@ msgstr ""
 msgid "An attachment’s permissions changed after approval."
 msgstr ""
 
-#: includes/class-admin.php:392
+#: includes/class-admin.php:406
 msgid "An image in this selection is already being processed."
 msgstr ""
 
@@ -42,71 +58,115 @@ msgstr ""
 msgid "An image in this selection is already queued. Wait for it to finish or remove it from the selection."
 msgstr ""
 
-#: includes/class-workspace.php:296
+#: includes/class-workspace.php:425
 msgid "Approval sends the selected files, URLs or text and processing options to Imazeo. Results that you import are stored in the WordPress Media Library."
 msgstr ""
 
-#: includes/class-workspace.php:301
-msgid "Approve and queue"
-msgstr ""
-
-#: includes/class-admin.php:197
-msgid "Approve and queue copies"
-msgstr ""
-
-#: includes/class-workspace.php:277
-msgid "Approve processing"
-msgstr ""
-
-#: includes/class-admin.php:182
+#: includes/class-admin.php:191
 msgid "Approve WebP copies"
 msgstr ""
 
-#: includes/class-admin.php:192
+#: includes/class-workspace.php:430
+msgid "Approve and queue"
+msgstr ""
+
+#: includes/class-admin.php:206
+msgid "Approve and queue copies"
+msgstr ""
+
+#: includes/class-workspace.php:424
+msgid "Approve before"
+msgstr ""
+
+#: includes/class-workspace.php:399
+msgid "Approve processing"
+msgstr ""
+
+#: includes/class-admin.php:201
 msgid "Approving sends the selected files to Imazeo. The service may retain uploaded originals. Copies are added to WordPress in the background."
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-workspace.php:93
+msgid "Attachment IDs"
+msgstr ""
+
+#: includes/class-admin.php:395
 msgid "Authorize external processing to connect this site."
 msgstr ""
 
-#: includes/class-project-library.php:280
+#: includes/class-navigation.php:99
+msgid "Available imports for your account"
+msgstr ""
+
+#: includes/class-project-library.php:295
+msgid "Browse all project outputs"
+msgstr ""
+
+#: includes/class-project-library.php:312
 msgid "Browse conversion jobs"
 msgstr ""
 
-#: includes/class-project-library.php:270
+#: includes/class-project-library.php:302
 msgid "Browse image transformations"
 msgstr ""
 
-#: includes/class-admin.php:248
+#: includes/class-workspace.php:150
+msgid "CSS styles"
+msgstr ""
+
+#: includes/class-workspace.php:431
+msgid "Cancel and return to the tool"
+msgstr ""
+
+#: includes/class-admin.php:259
 msgid "Cancel remaining work"
 msgstr ""
 
-#: includes/class-project-library.php:284
+#: includes/class-project-library.php:316
 msgid "Cancel the conversion"
 msgstr ""
 
-#: includes/class-admin.php:409
+#: includes/class-admin.php:423
 msgid "Cancelled"
 msgstr ""
 
-#: includes/class-operations.php:38
+#: includes/class-operations.php:63
 msgid "Capture a website"
 msgstr ""
 
-#: includes/class-processing.php:148
+#: includes/class-api.php:272
+msgid "Check the PDF password and review the file again."
+msgstr ""
+
+#: includes/class-processing.php:164
 msgid "Check the conversion in Project library for its latest status or available result."
+msgstr ""
+
+#: includes/class-api.php:281
+msgid "Check the page ranges against the PDF page count."
 msgstr ""
 
 #: includes/class-project-library.php:61
 msgid "Check the project fields and try again."
 msgstr ""
 
-#: includes/class-operations.php:165 includes/class-workspace.php:380
+#: includes/class-operations.php:216 includes/class-workspace.php:561
 msgid "Check the selected files, field values and page selection."
 msgstr ""
 
-#: includes/class-admin.php:407
+#: includes/class-navigation.php:100
+msgid "Check upload permissions and image editor support."
+msgstr ""
+
+#: includes/class-workspace.php:565
+msgid "Check your connection, review expiry and WP-Cron in Settings before trying again."
+msgstr ""
+
+#: includes/class-workspace.php:108
+msgid "Check your selection and try again."
+msgstr ""
+
+#: includes/class-admin.php:421
 msgid "Checking for the previous result"
 msgstr ""
 
@@ -118,140 +178,240 @@ msgstr ""
 msgid "Choose a supported raster image up to 16 megapixels."
 msgstr ""
 
-#: includes/class-workspace.php:379
+#: includes/class-document.php:158
+msgid "Choose an editable PNG, JPEG or WebP watermark within the combined upload limit."
+msgstr ""
+
+#: includes/class-workspace.php:214
+msgid "Choose an option"
+msgstr ""
+
+#: includes/class-api.php:279
+msgid "Choose an unsigned copy of the PDF for this operation."
+msgstr ""
+
+#: includes/class-workspace.php:560
 msgid "Choose editable local files of the requested type within the transfer limit."
 msgstr ""
 
-#: includes/class-project-library.php:216 includes/class-workspace.php:85
+#: includes/class-project-library.php:236 includes/class-workspace.php:85
 msgid "Choose media"
 msgstr ""
 
-#: includes/class-workspace.php:62
+#: includes/class-workspace.php:64
 msgid "Choose up to 10 editable attachments of the required type. The previous selection was cleared."
 msgstr ""
 
-#: includes/class-admin.php:408
+#: includes/class-workspace.php:124
+msgid "Choose watermark"
+msgstr ""
+
+#: includes/class-workspace.php:240
+msgid "Clear existing value"
+msgstr ""
+
+#: includes/class-workspace.php:111
+msgid "Clear selection"
+msgstr ""
+
+#: includes/class-workspace.php:181
+msgid "Clear value"
+msgstr ""
+
+#: includes/class-admin.php:422
 msgid "Complete"
 msgstr ""
 
-#: includes/class-project-library.php:67
+#: includes/class-operations.php:42
+msgid "Compress a PDF"
+msgstr ""
+
+#: includes/class-workspace.php:75
+msgid "Configure your request, then review the maximum credit cost before approval."
+msgstr ""
+
+#: includes/class-project-library.php:79
 msgid "Confirm the transfer or project change before continuing."
 msgstr ""
 
-#: includes/class-project-library.php:116
+#: includes/class-project-library.php:133
 msgid "Connect a project in Settings → Imazeo."
 msgstr ""
 
-#: includes/class-workspace.php:377
+#: includes/class-workspace.php:258
+msgid "Connect an Imazeo project and select a PDF tool."
+msgstr ""
+
+#: includes/class-workspace.php:558
 msgid "Connect an Imazeo project before continuing."
 msgstr ""
 
-#: includes/class-admin.php:56
+#: includes/class-admin.php:58
 msgid "Connect an Imazeo project to process and manage media from WordPress."
 msgstr ""
 
-#: includes/class-admin.php:81
+#: includes/class-admin.php:86
 msgid "Connect project"
 msgstr ""
 
-#: includes/class-admin.php:60
+#: includes/class-admin.php:62
 #, php-format
 msgid "Connected to project %s."
 msgstr ""
 
-#: includes/class-admin.php:286
+#: includes/class-admin.php:299
 msgid "Conversion ID"
 msgstr ""
 
-#: includes/class-project-library.php:130
+#: includes/class-project-library.php:147
 msgid "Conversion jobs"
 msgstr ""
 
-#: includes/class-project-library.php:292
-msgid "Create a dynamic QR link"
+#: includes/class-operations.php:40
+msgid "Convert to PDF/A"
 msgstr ""
 
-#: includes/class-project-library.php:183
-msgid "Create a QR image for this link"
+#: includes/class-navigation.php:23
+msgid "Create"
 msgstr ""
 
-#: includes/class-admin.php:230
+#: includes/class-admin.php:240
 msgid "Create WebP copy"
 msgstr ""
 
-#: includes/class-admin.php:166 includes/class-workspace.php:17 includes/class-workspace.php:17 includes/class-workspace.php:38
+#: includes/class-navigation.php:45
+msgid "Create a PDF"
+msgstr ""
+
+#: includes/class-project-library.php:203
+msgid "Create a QR image for this link"
+msgstr ""
+
+#: includes/class-project-library.php:324
+msgid "Create a dynamic QR link"
+msgstr ""
+
+#: includes/class-admin.php:175 includes/class-admin.php:66 includes/class-workspace.php:17 includes/class-workspace.php:39
 msgid "Create with Imazeo"
 msgstr ""
 
-#: includes/class-workspace.php:167
+#: includes/class-operations.php:51
+msgid "Crop pages"
+msgstr ""
+
+#: includes/class-workspace.php:104
+msgid "Cropping changes the visible page area. Use Redact content to remove sensitive information."
+msgstr ""
+
+#: includes/class-workspace.php:214
 msgid "Default"
 msgstr ""
 
-#: includes/class-project-library.php:269
+#: includes/class-project-library.php:301
 msgid "Delete the project original"
 msgstr ""
 
-#: includes/class-project-library.php:273
+#: includes/class-project-library.php:305
 msgid "Delete the project transformation"
 msgstr ""
 
-#: includes/class-project-library.php:278
+#: includes/class-project-library.php:310
 msgid "Delete the saved project output"
 msgstr ""
 
-#: includes/class-admin.php:87
+#: includes/class-workspace.php:421
+msgid "Destination"
+msgstr ""
+
+#: includes/class-admin.php:92
 msgid "Disconnect Imazeo"
 msgstr ""
 
-#: includes/class-project-library.php:285
-msgid "Download or import the conversion"
+#: includes/class-navigation.php:49
+msgid "Document and web images"
 msgstr ""
 
-#: includes/class-project-library.php:268
-msgid "Download or import the original"
-msgstr ""
-
-#: includes/class-project-library.php:277
-msgid "Download or import the saved output"
-msgstr ""
-
-#: includes/class-project-library.php:272
-msgid "Download or import the transformation"
-msgstr ""
-
-#: includes/class-project-library.php:223
-msgid "Download privately"
-msgstr ""
-
-#: includes/class-project-library.php:296
-msgid "Download scan analytics CSV"
-msgstr ""
-
-#: includes/class-admin.php:277
+#: includes/class-admin.php:290
 msgid "Download SVG"
 msgstr ""
 
-#: includes/class-project-library.php:131
+#: includes/class-project-library.php:317
+msgid "Download or import the conversion"
+msgstr ""
+
+#: includes/class-project-library.php:300
+msgid "Download or import the original"
+msgstr ""
+
+#: includes/class-project-library.php:309
+msgid "Download or import the saved output"
+msgstr ""
+
+#: includes/class-project-library.php:304
+msgid "Download or import the transformation"
+msgstr ""
+
+#: includes/class-workspace.php:482
+msgid "Download page preview"
+msgstr ""
+
+#: includes/class-project-library.php:246 includes/class-workspace.php:480
+msgid "Download privately"
+msgstr ""
+
+#: includes/class-workspace.php:139
+msgid "Download privately instead of adding to the Media Library"
+msgstr ""
+
+#: includes/class-project-library.php:328
+msgid "Download scan analytics CSV"
+msgstr ""
+
+#: includes/class-workspace.php:111
+msgid "Drag across the page to select an area, or enter coordinates in the field below."
+msgstr ""
+
+#: includes/class-project-library.php:148
 msgid "Dynamic QR links"
 msgstr ""
 
-#: includes/class-project-library.php:294
+#: includes/class-operations.php:35
+msgid "Edit PDF metadata"
+msgstr ""
+
+#: includes/class-navigation.php:47
+msgid "Edit and secure"
+msgstr ""
+
+#: includes/class-project-library.php:326
 msgid "Edit the dynamic QR link"
+msgstr ""
+
+#: includes/class-navigation.php:96
+msgid "Enable OpenSSL and set a unique AUTH_KEY."
 msgstr ""
 
 #: includes/class-connection.php:49
 msgid "Encrypted key storage requires OpenSSL and a unique AUTH_KEY in wp-config.php. Ask your administrator to configure IMAZEO_API_KEY in wp-config.php instead."
 msgstr ""
 
-#: includes/class-admin.php:384
+#: includes/class-admin.php:397
 msgid "Encrypted key storage requires OpenSSL and a unique AUTH_KEY. A site administrator can configure IMAZEO_API_KEY in wp-config.php instead."
 msgstr ""
 
-#: includes/class-admin.php:383
+#: includes/class-navigation.php:94
+msgid "Encrypted site option"
+msgstr ""
+
+#: includes/class-navigation.php:96
+msgid "Encryption available"
+msgstr ""
+
+#: includes/class-admin.php:396
 msgid "Enter a valid Imazeo project API key."
 msgstr ""
 
-#: includes/class-project-library.php:71
+#: includes/class-project-library.php:83
 msgid "Enter a valid public HTTP or HTTPS destination."
 msgstr ""
 
@@ -259,185 +419,269 @@ msgstr ""
 msgid "Enter an Imazeo project API key."
 msgstr ""
 
+#: includes/class-workspace.php:92
+msgid "Enter attachment IDs in order"
+msgstr ""
+
+#: includes/class-project-library.php:66
+msgid "Enter generation hints as a JSON object or leave the field empty."
+msgstr ""
+
 #: includes/class-lifecycle.php:57
 msgid "Every minute for Imazeo"
+msgstr ""
+
+#: includes/class-operations.php:54
+msgid "Excel to PDF"
+msgstr ""
+
+#: includes/class-workspace.php:484
+msgid "Expires"
 msgstr ""
 
 #: includes/class-operations.php:34
 msgid "Extract PDF pages"
 msgstr ""
 
+#: includes/class-operations.php:38
+msgid "Extract embedded images"
+msgstr ""
+
+#: includes/class-operations.php:37
+msgid "Extract text"
+msgstr ""
+
 #: includes/class-featured-media.php:51
 msgid "Featured image"
 msgstr ""
 
-#: includes/class-project-library.php:281
+#: includes/class-workspace.php:114
+msgid "File number"
+msgstr ""
+
+#: includes/class-navigation.php:102
+msgid "File transfers are limited to 5 MiB per request and responses to 16 MiB. Site and project limits also apply."
+msgstr ""
+
+#: includes/class-operations.php:36
+msgid "Fill PDF forms"
+msgstr ""
+
+#: includes/class-project-library.php:313
 msgid "Find a conversion by request key"
 msgstr ""
 
-#: includes/class-project-library.php:287
+#: includes/class-project-library.php:319
 msgid "Find a processing operation by request key"
 msgstr ""
 
-#: includes/class-project-library.php:291
+#: includes/class-navigation.php:53
+msgid "Find a tool"
+msgstr ""
+
+#: includes/class-project-library.php:323
 msgid "Find dynamic QR links"
 msgstr ""
 
-#: includes/class-project-library.php:274
+#: includes/class-project-library.php:306
 msgid "Find saved outputs"
 msgstr ""
 
-#: includes/class-project-library.php:265
+#: includes/class-project-library.php:297
 msgid "Find uploaded originals"
 msgstr ""
 
-#: includes/class-operations.php:40
-msgid "Generate a barcode"
+#: includes/class-operations.php:43
+msgid "Flatten forms and annotations"
 msgstr ""
 
-#: includes/class-operations.php:39
+#: includes/class-workspace.php:152
+msgid "Form changes (JSON)"
+msgstr ""
+
+#: includes/class-operations.php:64
 msgid "Generate a QR code"
 msgstr ""
 
-#: includes/class-project-library.php:236
+#: includes/class-operations.php:65
+msgid "Generate a barcode"
+msgstr ""
+
+#: includes/class-workspace.php:149
+msgid "HTML source"
+msgstr ""
+
+#: includes/class-operations.php:56
+msgid "HTML to PDF"
+msgstr ""
+
+#: includes/class-operations.php:59
+msgid "HTML to image"
+msgstr ""
+
+#: includes/class-project-library.php:259
 msgid "I authorize saving the result as a WordPress attachment if I selected import."
 msgstr ""
 
-#: includes/class-project-library.php:236
+#: includes/class-project-library.php:259
 msgid "I authorize this project change or upload."
 msgstr ""
 
-#: includes/class-admin.php:75
+#: includes/class-admin.php:80
 msgid "I authorize this site to contact Imazeo. Users with media upload permission can send processing requests and spend project credits after review. They must also be able to edit any attachments they send."
 msgstr ""
 
-#: includes/class-workspace.php:111
+#: includes/class-workspace.php:156
 msgid "ID"
 msgstr ""
 
-#: includes/class-admin.php:35 includes/class-admin.php:35 includes/class-admin.php:54 includes/class-admin.php:124 imazeo.php:3
+#: includes/class-operations.php:58
+msgid "Image to PDF"
+msgstr ""
+
+#: includes/class-navigation.php:44
+msgid "Images and codes"
+msgstr ""
+
+#: includes/class-admin.php:132 includes/class-admin.php:35 includes/class-admin.php:54 includes/class-navigation.php:31
 msgid "Imazeo"
 msgstr ""
 
-#: includes/class-api.php:234
+#: includes/class-featured-media.php:18
+msgid "Imazeo Featured Image"
+msgstr ""
+
+#: includes/class-admin.php:164 includes/class-admin.php:36
+msgid "Imazeo Processing Queue"
+msgstr ""
+
+#: includes/class-project-library.php:130 includes/class-project-library.php:18
+msgid "Imazeo Project Library"
+msgstr ""
+
+#: includes/class-api.php:254
 msgid "Imazeo could not be reached. Check your site’s connection and try again if no work was submitted."
 msgstr ""
 
-#: includes/class-api.php:251
+#: includes/class-api.php:285
 msgid "Imazeo could not complete the request. Check the project’s usage before submitting again."
 msgstr ""
 
-#: includes/class-admin.php:394
+#: includes/class-admin.php:408
 msgid "Imazeo could not complete this action. Check the connection and try again."
 msgstr ""
 
-#: includes/class-workspace.php:382
+#: includes/class-workspace.php:566
 msgid "Imazeo could not prepare this job. Check your project and queue before retrying."
 msgstr ""
 
-#: includes/class-admin.php:385 includes/class-api.php:247
+#: includes/class-admin.php:399 includes/class-api.php:271
 msgid "Imazeo denied access. Check the project key, plan and permissions."
 msgstr ""
 
-#: includes/class-processing.php:70
+#: includes/class-processing.php:74
 msgid "Imazeo did not return an image identifier."
-msgstr ""
-
-#: includes/class-featured-media.php:18 includes/class-featured-media.php:18
-msgid "Imazeo Featured Image"
 msgstr ""
 
 #: includes/class-worker.php:115
 msgid "Imazeo has no retained result for this request. Review project usage before starting a new copy."
 msgstr ""
 
-#: includes/class-admin.php:387
+#: includes/class-admin.php:401
 msgid "Imazeo is limiting requests. Wait a moment and try again."
 msgstr ""
 
-#: includes/class-api.php:249
+#: includes/class-api.php:283
 msgid "Imazeo is limiting requests. Wait before submitting more work."
-msgstr ""
-
-#: includes/class-admin.php:77
-msgid "Imazeo may retain uploaded originals in the project. Review its service terms and privacy notice before connecting."
 msgstr ""
 
 #: includes/class-admin.php:44
 msgid "Imazeo privacy notice"
 msgstr ""
 
-#: includes/class-admin.php:36 includes/class-admin.php:36 includes/class-admin.php:156
-msgid "Imazeo Processing Queue"
-msgstr ""
-
-#: includes/class-admin.php:70
+#: includes/class-admin.php:75
 msgid "Imazeo project API key"
 msgstr ""
 
-#: includes/class-project-library.php:18 includes/class-project-library.php:18 includes/class-project-library.php:114
-msgid "Imazeo Project Library"
-msgstr ""
-
-#: includes/class-api.php:110
+#: includes/class-api.php:130
 msgid "Imazeo returned a result that exceeds the WordPress transfer limit."
 msgstr ""
 
-#: includes/class-api.php:285
+#: includes/class-api.php:319
 msgid "Imazeo returned an unexpected response. Review project usage before submitting again."
 msgstr ""
 
-#: includes/class-processing.php:201
-msgid "Imazeo returned invalid PDF page data."
-msgstr ""
-
-#: includes/class-admin.php:378
+#: includes/class-admin.php:391
 msgid "Imazeo was disconnected. Copies already in the Media Library remain available."
 msgstr ""
 
-#: includes/class-project-library.php:224
+#: includes/class-project-library.php:247
 msgid "Import into the Media Library"
+msgstr ""
+
+#: includes/class-workspace.php:154
+msgid "Include a page preview and download privately"
 msgstr ""
 
 #: includes/class-operations.php:31
 msgid "Inspect a PDF"
 msgstr ""
 
-#: includes/class-admin.php:72
+#: includes/class-navigation.php:48
+msgid "Inspect and convert"
+msgstr ""
+
+#: includes/class-workspace.php:117
+msgid "Inspect selected PDF"
+msgstr ""
+
+#: includes/class-workspace.php:112
+msgid "Inspect sends the selected PDF to Imazeo now. Editing still requires separate approval."
+msgstr ""
+
+#: includes/class-api.php:278
+msgid "Inspect the PDF again and change only editable fields using their available values."
+msgstr ""
+
+#: includes/class-workspace.php:108
+msgid "Inspecting PDF…"
+msgstr ""
+
+#: includes/class-admin.php:77
 msgid "Manage project keys in Imazeo"
 msgstr ""
 
-#: includes/class-workspace.php:280
+#: includes/class-workspace.php:402
 #, php-format
 msgid "Maximum cost: %s processing credits."
 msgstr ""
 
-#: includes/class-admin.php:190
+#: includes/class-admin.php:199
 #, php-format
 msgid "Maximum edge %1$s px, WebP quality %2$s."
 msgstr ""
 
-#: includes/class-workspace.php:113
+#: includes/class-workspace.php:158
 msgid "Maximum output size in bytes"
 msgstr ""
 
-#: includes/class-admin.php:222
-msgid "Media job"
-msgstr ""
-
-#: includes/class-project-library.php:214
+#: includes/class-project-library.php:234
 msgid "Media Library attachment ID"
 msgstr ""
 
-#: includes/class-workspace.php:83
-msgid "Media Library attachment IDs in order"
+#: includes/class-workspace.php:422
+msgid "Media Library. Files may be publicly accessible. Sets over 10 files are private downloads."
 msgstr ""
 
-#: includes/class-admin.php:379
+#: includes/class-admin.php:232
+msgid "Media job"
+msgstr ""
+
+#: includes/class-admin.php:392
 msgid "Media processing was queued. Refresh the queue to check progress."
 msgstr ""
 
-#: includes/class-workspace.php:69
+#: includes/class-navigation.php:52
 msgid "Media tools"
 msgstr ""
 
@@ -445,180 +689,336 @@ msgstr ""
 msgid "Merge PDFs"
 msgstr ""
 
-#: includes/class-workspace.php:120
+#: includes/class-workspace.php:165
 msgid "Mirror horizontally"
 msgstr ""
 
-#: includes/class-workspace.php:119
+#: includes/class-workspace.php:164
 msgid "Mirror vertically"
 msgstr ""
 
-#: includes/class-workspace.php:114
+#: includes/class-workspace.php:159
 msgid "Mode"
 msgstr ""
 
-#: includes/class-admin.php:410
+#: includes/class-workspace.php:87
+msgid "Move earlier"
+msgstr ""
+
+#: includes/class-workspace.php:87
+msgid "Move later"
+msgstr ""
+
+#: includes/class-admin.php:424
 msgid "Needs attention"
 msgstr ""
 
-#: includes/class-workspace.php:136 includes/class-workspace.php:169
+#: includes/class-navigation.php:97
+msgid "Next queue check"
+msgstr ""
+
+#: includes/class-workspace.php:181 includes/class-workspace.php:218
 msgid "No"
 msgstr ""
 
-#: includes/class-admin.php:216
+#: includes/class-workspace.php:268
+msgid "No PDF information returned."
+msgstr ""
+
+#: includes/class-workspace.php:109
+msgid "No editable fields were found."
+msgstr ""
+
+#: includes/class-api.php:276
+msgid "No embedded images were found on the selected pages."
+msgstr ""
+
+#: includes/class-document.php:180
+msgid "No matching files were returned. Check the page selection and source document."
+msgstr ""
+
+#: includes/class-navigation.php:55
+msgid "No matching tools. Try a different search."
+msgstr ""
+
+#: includes/class-admin.php:225
 msgid "No media jobs have been queued."
 msgstr ""
 
-#: includes/class-processing.php:154
+#: includes/class-processing.php:170
 msgid "No result could be recovered. Check the project before approving another request."
 msgstr ""
 
-#: includes/class-admin.php:161
+#: includes/class-navigation.php:98
+msgid "No scheduled event"
+msgstr ""
+
+#: includes/class-workspace.php:86
+msgid "One file"
+msgstr ""
+
+#: includes/class-project-library.php:243
+msgid "Only supported media can be imported. Structured results download as JSON."
+msgstr ""
+
+#: includes/class-admin.php:170
 msgid "Open Imazeo settings"
 msgstr ""
 
-#: includes/class-project-library.php:122
-msgid "Open imported media"
-msgstr ""
-
-#: includes/class-admin.php:167
+#: includes/class-admin.php:176
 msgid "Open Media Library"
 msgstr ""
 
-#: includes/class-workspace.php:90
+#: includes/class-navigation.php:104
+msgid "Open Site Health"
+msgstr ""
+
+#: includes/class-project-library.php:139
+msgid "Open imported media"
+msgstr ""
+
+#: includes/class-document.php:133
+msgid "OpenSSL and a unique WordPress authentication key are required for this tool."
+msgstr ""
+
+#: includes/class-workspace.php:98
 msgid "Or reuse an original from this project"
 msgstr ""
 
-#: includes/class-workspace.php:88
+#: includes/class-workspace.php:96
 msgid "Or use a public image URL"
 msgstr ""
 
-#: includes/class-project-library.php:171
+#: includes/class-operations.php:41
+msgid "Organize and rotate pages"
+msgstr ""
+
+#: includes/class-admin.php:82
+msgid "PDF inspection sends the file immediately. Approved requests can include HTML, form values and PDF passwords. Imazeo may retain uploaded originals in the project. Review its service terms and privacy notice before connecting."
+msgstr ""
+
+#: includes/class-workspace.php:151
+msgid "PDF output settings"
+msgstr ""
+
+#: includes/class-navigation.php:46
+msgid "PDF pages"
+msgstr ""
+
+#: includes/class-workspace.php:109 includes/class-workspace.php:114
+msgid "Page"
+msgstr ""
+
+#: includes/class-project-library.php:191
 #, php-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: includes/class-workspace.php:116
+#: includes/class-workspace.php:161
 msgid "Page numbers"
 msgstr ""
 
-#: includes/class-featured-media.php:65
+#: includes/class-featured-media.php:66
 msgid "Post, page or product ID"
 msgstr ""
 
-#: includes/class-project-library.php:220
+#: includes/class-operations.php:55
+msgid "PowerPoint to PDF"
+msgstr ""
+
+#: includes/class-admin.php:417
+msgid "Preparing the request"
+msgstr ""
+
+#: includes/class-project-library.php:240
 msgid "Previous ETag"
 msgstr ""
 
-#: includes/class-admin.php:79
+#: includes/class-admin.php:84
 msgid "Privacy notice"
 msgstr ""
 
-#: includes/class-admin.php:129
+#: includes/class-workspace.php:465
+msgid "Private download expired."
+msgstr ""
+
+#: includes/class-workspace.php:422
+msgid "Private download for up to one hour"
+msgstr ""
+
+#: includes/class-workspace.php:140
+msgid "Private files expire within one hour. PDF preview bundles, SVGs and sets over 10 files are always private. Media Library files may be publicly accessible."
+msgstr ""
+
+#: includes/class-navigation.php:95
+msgid "Private inputs"
+msgstr ""
+
+#: includes/class-workspace.php:388
+msgid "Private inputs could not be read. Start a new review."
+msgstr ""
+
+#: includes/class-workspace.php:557
+msgid "Private inputs require OpenSSL and a unique WordPress AUTH_KEY. Check Settings → Imazeo."
+msgstr ""
+
+#: includes/class-admin.php:137
 msgid "Process this attachment"
 msgstr ""
 
-#: includes/class-admin.php:98 includes/class-admin.php:105
+#: includes/class-admin.php:106 includes/class-admin.php:113
 msgid "Process with Imazeo"
 msgstr ""
 
-#: includes/class-admin.php:214
+#: includes/class-admin.php:223
 msgid "Processing and recent results"
 msgstr ""
 
-#: includes/class-project-library.php:132
+#: includes/class-project-library.php:149
 msgid "Processing credits"
 msgstr ""
 
-#: includes/class-admin.php:404
+#: includes/class-admin.php:418
 msgid "Processing media"
 msgstr ""
 
-#: includes/class-workspace.php:98
-msgid "Processing options"
+#: includes/class-navigation.php:24
+msgid "Processing queue"
 msgstr ""
 
-#: includes/class-admin.php:63
+#: includes/class-admin.php:68
 msgid "Project connection"
 msgstr ""
 
-#: includes/class-project-library.php:129
+#: includes/class-navigation.php:93
+msgid "Project key source"
+msgstr ""
+
+#: includes/class-navigation.php:27
+msgid "Project library"
+msgstr ""
+
+#: includes/class-project-library.php:146
 msgid "Project outputs"
 msgstr ""
 
-#: includes/class-project-library.php:209
+#: includes/class-project-library.php:229
 msgid "Project record ID"
 msgstr ""
 
-#: includes/class-workspace.php:110
+#: includes/class-operations.php:48
+msgid "Protect with a password"
+msgstr ""
+
+#: includes/class-workspace.php:155
 msgid "Public URL"
 msgstr ""
 
-#: includes/class-workspace.php:117
+#: includes/class-workspace.php:162
 msgid "QR style options"
 msgstr ""
 
-#: includes/class-admin.php:402
+#: includes/class-workspace.php:422
+msgid "Queue details"
+msgstr ""
+
+#: includes/class-admin.php:416
 msgid "Queued"
 msgstr ""
 
-#: includes/class-admin.php:219
+#: includes/class-operations.php:39
+msgid "Recognize text (OCR)"
+msgstr ""
+
+#: includes/class-operations.php:50
+msgid "Redact content"
+msgstr ""
+
+#: includes/class-workspace.php:153
+msgid "Redaction rectangles (JSON)"
+msgstr ""
+
+#: includes/class-api.php:280
+msgid "Reduce the number of PDF pages and review the selection again."
+msgstr ""
+
+#: includes/class-admin.php:229
 msgid "Refresh status"
 msgstr ""
 
-#: includes/class-project-library.php:77
+#: includes/class-project-library.php:89
 msgid "Reload the form before modifying the dynamic QR link."
 msgstr ""
 
-#: includes/class-operations.php:37
-msgid "Render a PowerPoint slide"
-msgstr ""
-
-#: includes/class-operations.php:35
-msgid "Render a Word document"
-msgstr ""
-
-#: includes/class-operations.php:36
-msgid "Render an Excel sheet"
+#: includes/class-workspace.php:87
+msgid "Remove"
 msgstr ""
 
 #: includes/class-operations.php:32
 msgid "Render PDF pages"
 msgstr ""
 
-#: includes/class-workspace.php:115
+#: includes/class-operations.php:62
+msgid "Render a PowerPoint slide"
+msgstr ""
+
+#: includes/class-operations.php:60
+msgid "Render a Word document"
+msgstr ""
+
+#: includes/class-operations.php:61
+msgid "Render an Excel sheet"
+msgstr ""
+
+#: includes/class-workspace.php:160
 msgid "Render up to the first ten pages"
 msgstr ""
 
-#: includes/class-featured-media.php:102
+#: includes/class-operations.php:44
+msgid "Repair a PDF"
+msgstr ""
+
+#: includes/class-featured-media.php:103
 msgid "Replace featured image"
 msgstr ""
 
-#: includes/class-project-library.php:286
+#: includes/class-project-library.php:318
 msgid "Request a processing quote"
 msgstr ""
 
-#: includes/class-admin.php:288 includes/class-workspace.php:112
+#: includes/class-admin.php:301 includes/class-workspace.php:157
 msgid "Request key"
 msgstr ""
 
-#: includes/class-featured-media.php:102
+#: includes/class-workspace.php:212
+msgid "Required"
+msgstr ""
+
+#: includes/class-operations.php:52
+msgid "Resize pages"
+msgstr ""
+
+#: includes/class-featured-media.php:103
 msgid "Restore original featured image"
 msgstr ""
 
-#: includes/class-admin.php:224
+#: includes/class-admin.php:234
 msgid "Result"
 msgstr ""
 
-#: includes/class-admin.php:281
+#: includes/class-admin.php:294
 msgid "Result details"
 msgstr ""
 
-#: includes/class-project-library.php:289
+#: includes/class-workspace.php:474
+msgid "Result file"
+msgstr ""
+
+#: includes/class-project-library.php:321
 msgid "Retrieve the retained result"
 msgstr ""
 
-#: includes/class-featured-media.php:68
+#: includes/class-featured-media.php:69
 msgid "Review featured image"
 msgstr ""
 
@@ -626,52 +1026,96 @@ msgstr ""
 msgid "Review featured image restoration"
 msgstr ""
 
-#: includes/class-workspace.php:102
+#: includes/class-workspace.php:142
 msgid "Review processing credits"
 msgstr ""
 
-#: includes/class-workspace.php:292
+#: includes/class-workspace.php:417
 msgid "Review request settings"
 msgstr ""
 
-#: includes/class-project-library.php:275
+#: includes/class-workspace.php:111
+msgid "Rotation"
+msgstr ""
+
+#: includes/class-project-library.php:307
 msgid "Save an attachment in the Imazeo project"
 msgstr ""
 
-#: includes/class-project-library.php:283
+#: includes/class-project-library.php:315
 msgid "Save the conversion in the Imazeo project"
 msgstr ""
 
-#: includes/class-admin.php:406
-msgid "Saving to the Media Library"
+#: includes/class-admin.php:420
+msgid "Saving the result"
 msgstr ""
 
-#: includes/class-featured-media.php:84
+#: includes/class-featured-media.php:85
 msgid "Select a generated image from the processing queue and a post with a featured image, or open a previously changed post to restore it."
 msgstr ""
 
-#: includes/class-admin.php:389
+#: includes/class-admin.php:403
 msgid "Select up to 10 editable local JPEG or PNG images, each at most 5 MiB and 16 megapixels."
 msgstr ""
 
-#: includes/class-admin.php:78
+#: includes/class-admin.php:83
 msgid "Service terms"
 msgstr ""
 
-#: includes/class-admin.php:223
+#: imazeo.php:44 includes/class-navigation.php:28
+msgid "Settings"
+msgstr ""
+
+#: includes/class-navigation.php:91
+msgid "Site readiness"
+msgstr ""
+
+#: includes/class-workspace.php:84
+msgid "Source media"
+msgstr ""
+
+#: includes/class-operations.php:47
+msgid "Split a PDF"
+msgstr ""
+
+#: includes/class-admin.php:226
+msgid "Start a job"
+msgstr ""
+
+#: includes/class-admin.php:233
 msgid "Status"
 msgstr ""
 
-#: includes/class-workspace.php:118
+#: includes/class-workspace.php:163
 msgid "Strip metadata"
 msgstr ""
 
-#: includes/class-workspace.php:272
+#: includes/class-project-library.php:72
+msgid "Supply a password only for protected or encrypted generated PDFs."
+msgstr ""
+
+#: includes/class-workspace.php:376
 msgid "That media review has expired."
 msgstr ""
 
-#: includes/class-featured-media.php:87
+#: includes/class-featured-media.php:88
 msgid "That post does not support featured images or is outside your editing permissions."
+msgstr ""
+
+#: includes/class-worker.php:24
+msgid "The Imazeo connection changed. Review the request again with the current connection."
+msgstr ""
+
+#: includes/class-admin.php:390
+msgid "The Imazeo project connection was verified."
+msgstr ""
+
+#: includes/class-admin.php:400 includes/class-api.php:270
+msgid "The Imazeo project has insufficient processing credits."
+msgstr ""
+
+#: includes/class-processing.php:235
+msgid "The SVG could not be stored for private download."
 msgstr ""
 
 #: includes/class-media.php:77
@@ -686,35 +1130,23 @@ msgstr ""
 msgid "The connection or attachment permissions changed. Review project usage before submitting again."
 msgstr ""
 
-#: includes/class-api.php:250
+#: includes/class-api.php:284
 msgid "The credit quote expired. Review a new quote before submitting."
 msgstr ""
 
-#: includes/class-featured-media.php:57
+#: includes/class-featured-media.php:58
 msgid "The featured image changed or the selected media is unavailable. Review it again."
 msgstr ""
 
-#: includes/class-featured-media.php:55
+#: includes/class-featured-media.php:56
 msgid "The featured image was updated."
 msgstr ""
 
-#: includes/class-worker.php:24
-msgid "The Imazeo connection changed. Review the request again with the current connection."
-msgstr ""
-
-#: includes/class-admin.php:377
-msgid "The Imazeo project connection was verified."
-msgstr ""
-
-#: includes/class-admin.php:386 includes/class-api.php:246
-msgid "The Imazeo project has insufficient processing credits."
-msgstr ""
-
-#: includes/class-api.php:248
+#: includes/class-api.php:282
 msgid "The media exceeds an Imazeo plan or request limit."
 msgstr ""
 
-#: includes/class-featured-media.php:56
+#: includes/class-featured-media.php:57
 msgid "The original featured image was restored."
 msgstr ""
 
@@ -726,31 +1158,43 @@ msgstr ""
 msgid "The previous request was interrupted and its result is unavailable. Review Imazeo project usage before submitting again."
 msgstr ""
 
-#: includes/class-processing.php:83
+#: includes/class-processing.php:99
 msgid "The price increased. Review a new quote."
+msgstr ""
+
+#: includes/class-document.php:144
+msgid "The private request expired. Review the source again."
+msgstr ""
+
+#: includes/class-processing.php:267
+msgid "The private result has an unsupported format."
 msgstr ""
 
 #: includes/class-worker.php:74
 msgid "The processing price increased. Review and approve a new quote."
 msgstr ""
 
-#: includes/class-processing.php:187
+#: includes/class-processing.php:203
 msgid "The project connection changed. Retrieve the result from the original project."
 msgstr ""
 
-#: includes/class-processing.php:64 includes/class-processing.php:87
+#: includes/class-processing.php:103 includes/class-processing.php:68
 msgid "The project connection changed. Review the request again."
 msgstr ""
 
-#: includes/class-project-library.php:124
+#: includes/class-project-library.php:141
 msgid "The project file is unchanged."
 msgstr ""
 
-#: includes/class-workspace.php:378
+#: includes/class-workspace.php:559
 msgid "The project has insufficient processing credits."
 msgstr ""
 
-#: includes/class-admin.php:391
+#: includes/class-workspace.php:563
+msgid "The queue can hold 25 active jobs. Wait for some jobs to finish before approving more."
+msgstr ""
+
+#: includes/class-admin.php:405
 msgid "The queue is full. Wait for copies to finish before starting another batch."
 msgstr ""
 
@@ -758,7 +1202,7 @@ msgstr ""
 msgid "The queue is full. Wait for some copies to finish and request a new review."
 msgstr ""
 
-#: includes/class-admin.php:380
+#: includes/class-admin.php:393
 msgid "The remaining work was cancelled. Requests already sent may still count toward usage."
 msgstr ""
 
@@ -766,12 +1210,24 @@ msgstr ""
 msgid "The result could not be recovered. Review Imazeo project usage before starting a new copy."
 msgstr ""
 
-#: includes/class-admin.php:390
+#: includes/class-admin.php:404
 msgid "The review expired or was already submitted. Select the images again."
 msgstr ""
 
-#: includes/class-api.php:82
+#: includes/class-api.php:105
 msgid "The selected files exceed the WordPress transfer limit."
+msgstr ""
+
+#: includes/class-api.php:277
+msgid "The selected pages already have searchable text. Try Extract text."
+msgstr ""
+
+#: includes/class-workspace.php:110
+msgid "The selection limit has been reached. Remove an entry to add another."
+msgstr ""
+
+#: includes/class-document.php:199
+msgid "The service returned an invalid document result."
 msgstr ""
 
 #: includes/class-worker.php:32
@@ -782,19 +1238,23 @@ msgstr ""
 msgid "The source image or its permissions changed. Review the image again before processing."
 msgstr ""
 
-#: includes/class-processing.php:223
-msgid "The SVG could not be stored for private download."
+#: includes/class-processing.php:50
+msgid "The watermark is no longer available."
 msgstr ""
 
-#: includes/class-project-library.php:150
+#: includes/class-project-library.php:170
 msgid "There are no matching project records."
 msgstr ""
 
-#: includes/class-admin.php:342
+#: includes/class-api.php:274
+msgid "This PDF already opens without a password."
+msgstr ""
+
+#: includes/class-admin.php:355
 msgid "This action requires a form submission."
 msgstr ""
 
-#: includes/class-project-library.php:89
+#: includes/class-project-library.php:101
 msgid "This action was already submitted or the queue is busy. Check the project before repeating it."
 msgstr ""
 
@@ -802,27 +1262,31 @@ msgstr ""
 msgid "This attachment is private, unsupported or outside your editing permissions."
 msgstr ""
 
-#: includes/class-featured-media.php:101
+#: includes/class-featured-media.php:102
 msgid "This changes the featured image on this item only. Both images remain in the Media Library."
 msgstr ""
 
-#: includes/class-admin.php:381
+#: includes/class-admin.php:394
 msgid "This job is currently running, already finished or unavailable to your account."
 msgstr ""
 
-#: includes/class-queue.php:68 includes/class-workspace.php:381
+#: includes/class-queue.php:68 includes/class-workspace.php:562
 msgid "This media operation is already queued."
 msgstr ""
 
-#: includes/class-workspace.php:340
+#: includes/class-workspace.php:515
 msgid "This private download expired."
 msgstr ""
 
-#: includes/class-processing.php:178
+#: includes/class-processing.php:194
 msgid "This project has no retained result for the interrupted operation. Check usage before trying again."
 msgstr ""
 
-#: includes/class-admin.php:177
+#: includes/class-workspace.php:137
+msgid "This result is a private download only, available for up to one hour."
+msgstr ""
+
+#: includes/class-admin.php:186
 msgid "This review expired or its permissions changed. Select the images again."
 msgstr ""
 
@@ -830,15 +1294,15 @@ msgstr ""
 msgid "This review expired or was already submitted. Start a new review."
 msgstr ""
 
+#: includes/class-workspace.php:564
+msgid "This review expired or was already used. Check the queue before starting again."
+msgstr ""
+
 #: includes/class-operations.php:30
 msgid "Transform images"
 msgstr ""
 
-#: imazeo.php:5
-msgid "Transform images, work with PDFs, render documents and websites, and manage QR codes and barcodes from WordPress."
-msgstr ""
-
-#: includes/class-project-library.php:186
+#: includes/class-project-library.php:206
 msgid "Transform this original"
 msgstr ""
 
@@ -846,28 +1310,40 @@ msgstr ""
 msgid "Transform with Imazeo"
 msgstr ""
 
-#: includes/class-admin.php:186
+#: includes/class-operations.php:49
+msgid "Unlock a PDF"
+msgstr ""
+
+#: includes/class-api.php:275
+msgid "Unlock the PDF before using this tool."
+msgstr ""
+
+#: includes/class-admin.php:195
 #, php-format
 msgid "Up to %1$s processing credits for %2$s selected images."
 msgstr ""
 
-#: includes/class-project-library.php:266
+#: includes/class-workspace.php:86
+msgid "Up to 10 files"
+msgstr ""
+
+#: includes/class-project-library.php:298
 msgid "Upload an original to the Imazeo project"
 msgstr ""
 
-#: includes/class-admin.php:403
-msgid "Uploading the image"
-msgstr ""
-
-#: includes/class-admin.php:270
+#: includes/class-admin.php:281
 msgid "Use as featured image"
 msgstr ""
 
-#: includes/class-project-library.php:230
+#: includes/class-api.php:273
+msgid "Use the owner password to unlock this restricted PDF."
+msgstr ""
+
+#: includes/class-project-library.php:253
 msgid "Use this link as the content when saving QR styles. Leave the entire QR options section blank to keep the saved design."
 msgstr ""
 
-#: includes/class-admin.php:81
+#: includes/class-admin.php:86
 msgid "Verify and update connection"
 msgstr ""
 
@@ -875,59 +1351,79 @@ msgstr ""
 msgid "Verify the Imazeo project connection first."
 msgstr ""
 
-#: includes/class-project-library.php:279
+#: includes/class-project-library.php:311
 msgid "View available conversion engines"
 msgstr ""
 
-#: includes/class-project-library.php:282
+#: includes/class-project-library.php:314
 msgid "View conversion status"
 msgstr ""
 
-#: includes/class-project-library.php:290
+#: includes/class-project-library.php:322
 msgid "View dynamic QR availability"
 msgstr ""
 
-#: includes/class-project-library.php:293
+#: includes/class-project-library.php:325
 msgid "View dynamic QR details"
 msgstr ""
 
-#: includes/class-project-library.php:267
+#: includes/class-project-library.php:299
 msgid "View original details"
 msgstr ""
 
-#: includes/class-project-library.php:264
+#: includes/class-project-library.php:296
 msgid "View output totals"
 msgstr ""
 
-#: includes/class-project-library.php:288
+#: includes/class-project-library.php:320
 msgid "View processing status by operation ID"
 msgstr ""
 
-#: includes/class-project-library.php:276
+#: includes/class-project-library.php:308
 msgid "View saved output details"
 msgstr ""
 
-#: includes/class-project-library.php:295
+#: includes/class-project-library.php:327
 msgid "View scan analytics"
 msgstr ""
 
-#: includes/class-project-library.php:271
+#: includes/class-project-library.php:303
 msgid "View transformation details"
 msgstr ""
 
-#: includes/class-admin.php:405
+#: includes/class-admin.php:419
 msgid "Waiting for the Imazeo conversion"
 msgstr ""
 
-#: includes/class-admin.php:43
-msgid "When an administrator connects Imazeo, this site sends the configured project API key to Imazeo. Approving a job can send files, URLs, text and processing choices. Uploaded originals and saved outputs may be retained in the Imazeo project. WordPress stores the imported media and limited job history. Dynamic QR links use Imazeo redirects and can collect scan analytics when enabled."
+#: includes/class-workspace.php:414
+msgid "Watermark"
 msgstr ""
 
-#: includes/class-admin.php:385 includes/class-api.php:240
+#: includes/class-workspace.php:122
+msgid "Watermark image attachment ID"
+msgstr ""
+
+#: includes/class-operations.php:57
+msgid "Website to PDF"
+msgstr ""
+
+#: includes/class-admin.php:43
+msgid "When an administrator connects Imazeo, this site sends the configured project API key to Imazeo. Inspecting a PDF sends it to Imazeo immediately. Approved jobs can send files, URLs, HTML, form values, PDF passwords and processing choices. Uploaded originals and saved outputs may be retained in the Imazeo project. WordPress stores the imported media and limited job history. Dynamic QR links use Imazeo redirects and can collect scan analytics when enabled."
+msgstr ""
+
+#: includes/class-operations.php:53
+msgid "Word to PDF"
+msgstr ""
+
+#: includes/class-admin.php:398 includes/class-api.php:260
 msgid "WordPress Playground could not send the project key to Imazeo. Connect from a local or hosted WordPress site."
 msgstr ""
 
-#: includes/class-admin.php:68
+#: includes/class-navigation.php:94
+msgid "WordPress configuration"
+msgstr ""
+
+#: includes/class-admin.php:73
 msgid "WordPress configuration supplies the key. Connect to verify it and authorize use on this site."
 msgstr ""
 
@@ -939,31 +1435,35 @@ msgstr ""
 msgid "WordPress could not save the connection. Try again."
 msgstr ""
 
-#: includes/class-media.php:217
+#: includes/class-media.php:215
 msgid "WordPress could not save the media. Check upload permissions and disk space."
 msgstr ""
 
-#: includes/class-admin.php:393
+#: includes/class-admin.php:407
 msgid "WordPress could not schedule the background worker. Check the site’s cron configuration."
 msgstr ""
 
-#: includes/class-queue.php:264
+#: includes/class-processing.php:278
+msgid "WordPress could not store the private download. Check the project for a retained result."
+msgstr ""
+
+#: includes/class-queue.php:275
 msgid "WordPress could not update the queue. Try again in a moment."
 msgstr ""
 
-#: includes/class-admin.php:388
+#: includes/class-admin.php:402
 msgid "WordPress needs WebP upload permission and WebP support in GD or Imagick."
 msgstr ""
 
-#: includes/class-workspace.php:136 includes/class-workspace.php:169 includes/class-workspace.php:172
+#: includes/class-workspace.php:181 includes/class-workspace.php:218
 msgid "Yes"
 msgstr ""
 
-#: includes/class-workspace.php:361
+#: includes/class-workspace.php:541
 msgid "You do not have access to this operation."
 msgstr ""
 
-#: includes/class-admin.php:348
+#: includes/class-admin.php:361
 msgid "You do not have permission to perform this action."
 msgstr ""
 

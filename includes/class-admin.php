@@ -40,7 +40,7 @@ final class Admin {
 	public static function privacy(): void {
 		wp_add_privacy_policy_content(
 			'Imazeo',
-			'<p>' . esc_html__( 'When an administrator connects Imazeo, this site sends the configured project API key to Imazeo. Approving a job can send files, URLs, text and processing choices. Uploaded originals and saved outputs may be retained in the Imazeo project. WordPress stores the imported media and limited job history. Dynamic QR links use Imazeo redirects and can collect scan analytics when enabled.', 'imazeo' )
+			'<p>' . esc_html__( 'When an administrator connects Imazeo, this site sends the configured project API key to Imazeo. Inspecting a PDF sends it to Imazeo immediately. Approved jobs can send files, URLs, HTML, form values, PDF passwords and processing choices. Uploaded originals and saved outputs may be retained in the Imazeo project. WordPress stores the imported media and limited job history. Dynamic QR links use Imazeo redirects and can collect scan analytics when enabled.', 'imazeo' )
 			. ' <a href="https://imazeo.com/legal/privacy/">' . esc_html__( 'Imazeo privacy notice', 'imazeo' ) . '</a></p>'
 		);
 	}
@@ -50,15 +50,20 @@ final class Admin {
 		self::require_cap( 'manage_options' );
 		$connection = Connection::current();
 		?>
-		<div class="wrap">
+		<div class="wrap iz-admin">
 			<h1><?php esc_html_e( 'Imazeo', 'imazeo' ); ?></h1>
 			<?php self::notice(); ?>
+			<?php Navigation::links( 'settings' ); ?>
+			<div class="iz-settings"><section class="iz-panel">
 			<p><?php esc_html_e( 'Connect an Imazeo project to process and manage media from WordPress.', 'imazeo' ); ?></p>
 			<?php if ( $connection ) : ?>
 				<p><?php
 				/* translators: %s: verified Imazeo project ID. */
 				printf( esc_html__( 'Connected to project %s.', 'imazeo' ), esc_html( $connection['project'] ) );
 				?></p>
+			<?php endif; ?>
+			<?php if ( $connection && current_user_can( 'upload_files' ) ) : ?>
+				<p><a class="button button-primary" href="<?php echo esc_url( Workspace::url() ); ?>"><?php esc_html_e( 'Create with Imazeo', 'imazeo' ); ?></a></p>
 			<?php endif; ?>
 			<h2><?php esc_html_e( 'Project connection', 'imazeo' ); ?></h2>
 			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
@@ -74,7 +79,7 @@ final class Admin {
 				<p><label><input type="checkbox" name="imazeo_consent" value="1" required>
 					<?php esc_html_e( 'I authorize this site to contact Imazeo. Users with media upload permission can send processing requests and spend project credits after review. They must also be able to edit any attachments they send.', 'imazeo' ); ?>
 				</label></p>
-				<p><?php esc_html_e( 'Imazeo may retain uploaded originals in the project. Review its service terms and privacy notice before connecting.', 'imazeo' ); ?>
+				<p><?php esc_html_e( 'PDF inspection sends the file immediately. Approved requests can include HTML, form values and PDF passwords. Imazeo may retain uploaded originals in the project. Review its service terms and privacy notice before connecting.', 'imazeo' ); ?>
 					<a href="https://imazeo.com/legal/terms/"><?php esc_html_e( 'Service terms', 'imazeo' ); ?></a> ·
 					<a href="https://imazeo.com/legal/privacy/"><?php esc_html_e( 'Privacy notice', 'imazeo' ); ?></a>
 				</p>
@@ -87,6 +92,9 @@ final class Admin {
 					<?php submit_button( __( 'Disconnect Imazeo', 'imazeo' ), 'secondary', 'submit', false ); ?>
 				</form>
 			<?php endif; ?>
+			</section>
+			<?php Navigation::diagnostics(); ?>
+			</div>
 		</div>
 		<?php
 	}
@@ -152,9 +160,10 @@ final class Admin {
 		$token = isset( $_GET['review'] ) && is_string( $_GET['review'] ) ? sanitize_text_field( wp_unslash( $_GET['review'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$connection = Connection::current();
 		?>
-		<div class="wrap">
+		<div class="wrap iz-admin">
 			<h1><?php esc_html_e( 'Imazeo Processing Queue', 'imazeo' ); ?></h1>
 			<?php self::notice(); ?>
+			<?php Navigation::links( 'queue' ); ?>
 			<?php if ( ! $connection ) : ?>
 				<p><?php esc_html_e( 'A site administrator can connect an Imazeo project to process media.', 'imazeo' ); ?>
 				<?php if ( current_user_can( 'manage_options' ) ) : ?>
@@ -214,6 +223,7 @@ final class Admin {
 		<h2><?php esc_html_e( 'Processing and recent results', 'imazeo' ); ?></h2>
 		<?php if ( ! $jobs ) : ?>
 			<p><?php esc_html_e( 'No media jobs have been queued.', 'imazeo' ); ?></p>
+			<p><a class="button button-primary" href="<?php echo esc_url( Workspace::url() ); ?>"><?php esc_html_e( 'Start a job', 'imazeo' ); ?></a></p>
 			<?php return; ?>
 		<?php endif; ?>
 		<p><a class="button" href="<?php echo esc_url( self::media_url() ); ?>"><?php esc_html_e( 'Refresh status', 'imazeo' ); ?></a></p>
@@ -233,7 +243,8 @@ final class Admin {
 							<?php endif; ?>
 						</th>
 						<td>
-							<?php echo esc_html( self::status( $job['state'] ) ); ?>
+							<span class="iz-status iz-<?php echo esc_attr( $job['state'] ); ?>"><?php echo esc_html( self::status( $job['state'] ) ); ?></span>
+							<p class="description"><?php echo esc_html( wp_date( 'M j, H:i', $job['updated'] ) ); ?></p>
 							<?php if ( 'attention' === $job['state'] ) : ?>
 								<br><?php echo esc_html( $job['message'] ?? __( 'A worker was interrupted. Check project usage before submitting again.', 'imazeo' ) ); ?>
 								<?php if ( ! empty( $job['request'] ) ) : ?>
@@ -271,7 +282,9 @@ final class Admin {
 			}
 			echo '</p>';
 		}
-		if ( ! empty( $job['private'] ) ) {
+		if ( 'files' === ( $job['private'] ?? '' ) ) {
+			Workspace::private_links( $job );
+		} elseif ( ! empty( $job['private'] ) ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="imazeo_private_result"><input type="hidden" name="imazeo_job" value="' . esc_attr( $job['id'] ) . '">';
 			echo '<input type="hidden" name="_wpnonce" value="' . esc_attr( wp_create_nonce( 'imazeo_private_result' ) ) . '">';
 			submit_button( __( 'Download SVG', 'imazeo' ), 'small', 'submit', false );
@@ -401,10 +414,10 @@ final class Admin {
 	private static function status( string $state ): string {
 		return match ( $state ) {
 			'queued', 'ready' => __( 'Queued', 'imazeo' ),
-			'uploading' => __( 'Uploading the image', 'imazeo' ),
+			'uploading' => __( 'Preparing the request', 'imazeo' ),
 			'quoting', 'processing' => __( 'Processing media', 'imazeo' ),
 			'remote', 'polling' => __( 'Waiting for the Imazeo conversion', 'imazeo' ),
-			'importing' => __( 'Saving to the Media Library', 'imazeo' ),
+			'importing' => __( 'Saving the result', 'imazeo' ),
 			'recover', 'recovering' => __( 'Checking for the previous result', 'imazeo' ),
 			'completed' => __( 'Complete', 'imazeo' ),
 			'cancelled' => __( 'Cancelled', 'imazeo' ),

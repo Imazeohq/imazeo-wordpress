@@ -48,7 +48,8 @@ final class Featured_Media {
 		$media = isset( $_GET['media'] ) ? absint( $_GET['media'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post = isset( $_GET['target'] ) ? absint( $_GET['target'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$message = isset( $_GET['message'] ) && is_string( $_GET['message'] ) ? sanitize_key( wp_unslash( $_GET['message'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		echo '<div class="wrap"><h1>' . esc_html__( 'Featured image', 'imazeo' ) . '</h1>';
+		echo '<div class="wrap iz-admin"><h1>' . esc_html__( 'Featured image', 'imazeo' ) . '</h1>';
+		Navigation::links( 'featured' );
 		if ( $message ) {
 			$good = in_array( $message, array( 'replaced', 'restored' ), true );
 			$message = match ( $message ) {

@@ -61,6 +61,18 @@ final class Project_Library {
 			self::error( __( 'Check the project fields and try again.', 'imazeo' ) );
 			return;
 		}
+		if ( 'ToolArtifactsController_save' === $op ) {
+			if ( isset( $body['requestSnapshot'] ) && ! is_object( json_decode( $body['requestSnapshot'] ) ) ) {
+				self::error( __( 'Enter generation hints as a JSON object or leave the field empty.', 'imazeo' ) );
+				return;
+			}
+			$allowed = array( 'pdf_protect', 'pdf_html', 'pdf_image', 'pdf_website', 'pdf_docx', 'pdf_xlsx', 'pdf_pptx' );
+			if ( ( 'pdf_protect' === $body['kind'] && ! isset( $body['password'] ) )
+				|| ( isset( $body['password'] ) && ( ! in_array( $body['kind'], $allowed, true ) || ! Document::password( $body['password'] ) ) ) ) {
+				self::error( __( 'Supply a password only for protected or encrypted generated PDFs.', 'imazeo' ) );
+				return;
+			}
+		}
 		$mutates = ! in_array( $route['method'], array( 'GET' ), true ) && ! in_array( $op, array( 'ProcessingController_lookup', 'ProcessingController_quote' ), true );
 		$confirm = isset( $_POST['confirm'] ) && '1' === $_POST['confirm']; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Exact comparison.
 		if ( ( $mutates || 'import' === $mode ) && ! $confirm ) {
@@ -94,6 +106,10 @@ final class Project_Library {
 			self::error( $result->get_error_message() );
 			return;
 		}
+		if ( 'ProcessingController_result' === $op && isset( $result['data'] ) ) {
+			// Retained multipart results can include many base64 files. Keep them out of the admin HTML.
+			Workspace::attachment( wp_json_encode( $result['data'] ), 'imazeo-result.json' );
+		}
 		if ( isset( $result['bytes'] ) ) {
 			$mime = Processing::result_mime( $result );
 			if ( 'import' === $mode ) {
@@ -101,7 +117,7 @@ final class Project_Library {
 				self::$result = is_wp_error( $media ) ? array( 'error' => $media->get_error_message() ) : array( 'media' => $media );
 				return;
 			}
-			$ext = 'DynamicCodesController_csv' === $op ? 'csv' : ( Media::TYPES[ $mime ] ?? ( 'image/svg+xml' === $mime ? 'svg' : 'bin' ) );
+			$ext = 'DynamicCodesController_csv' === $op ? 'csv' : ( Media::TYPES[ $mime ] ?? match ( $mime ) { 'image/svg+xml' => 'svg', 'text/plain' => 'txt', default => 'bin' } );
 			Workspace::attachment( $result['bytes'], 'imazeo-output.' . $ext );
 		}
 		self::$result = array( 'op' => $op, 'id' => $id, 'data' => $result['data'] ?? array(), 'meta' => $result['meta'] ?? array(), 'unchanged' => $result['unchanged'] ?? false );
@@ -111,7 +127,8 @@ final class Project_Library {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			Workspace::denied();
 		}
-		echo '<div class="wrap"><h1>' . esc_html__( 'Imazeo Project Library', 'imazeo' ) . '</h1>';
+		echo '<div class="wrap iz-admin"><h1>' . esc_html__( 'Imazeo Project Library', 'imazeo' ) . '</h1>';
+		Navigation::links( 'library' );
 		if ( ! Connection::current() ) {
 			echo '<p>' . esc_html__( 'Connect a project in Settings → Imazeo.', 'imazeo' ) . '</p></div>';
 			return;
@@ -131,13 +148,16 @@ final class Project_Library {
 			__( 'Dynamic QR links', 'imazeo' ) => array( 'DynamicCodesController_capabilities', 'DynamicCodesController_list', 'DynamicCodesController_create' ),
 			__( 'Processing credits', 'imazeo' ) => array( 'ProcessingController_quote' ),
 		);
+		echo '<div class="iz-library">';
 		foreach ( $groups as $title => $ops ) {
+			echo '<section class="iz-panel">';
 			echo '<h2>' . esc_html( $title ) . '</h2>';
 			foreach ( $ops as $op ) {
 				self::form( $op );
 			}
+			echo '</section>';
 		}
-		echo '</div>';
+		echo '</div></div>';
 	}
 
 	private static function render_result(): void {
@@ -194,7 +214,7 @@ final class Project_Library {
 		$form = Operations::form( $op );
 		$mutates = 'GET' !== $route['method'] && ! in_array( $op, array( 'ProcessingController_lookup', 'ProcessingController_quote' ), true );
 		$binary = in_array( $op, array( 'ImagesController_content', 'TransformsController_content', 'ToolArtifactsController_content', 'ConversionsController_download', 'ProcessingController_result' ), true );
-		$can_import = $binary && 'image/svg+xml' !== ( $data['contentType'] ?? '' );
+		$can_import = $binary && ( empty( $data['contentType'] ) || Media::can_import( get_current_user_id(), $data['contentType'] ) );
 		$suffix = strtolower( $op ) . ( $id ? '-' . $id : '' );
 		?>
 		<details><summary><?php echo esc_html( $label ); ?></summary>
@@ -218,6 +238,9 @@ final class Project_Library {
 			<?php endif; ?>
 			<?php if ( 'TransformsController_content' === $op ) : ?>
 				<p><label for="<?php echo esc_attr( $suffix . '-etag' ); ?>"><?php esc_html_e( 'Previous ETag', 'imazeo' ); ?></label><br><input name="etag" id="<?php echo esc_attr( $suffix . '-etag' ); ?>"></p>
+			<?php endif; ?>
+			<?php if ( 'ProcessingController_result' === $op ) : ?>
+				<p class="description"><?php esc_html_e( 'Only supported media can be imported. Structured results download as JSON.', 'imazeo' ); ?></p>
 			<?php endif; ?>
 			<?php if ( $can_import ) : ?>
 				<p><label><input type="radio" name="destination" value="download" checked> <?php esc_html_e( 'Download privately', 'imazeo' ); ?></label><br>

@@ -10,6 +10,9 @@ FIELDS = {
     "imazeo.php": re.compile(rf"^ \* Version: {VERSION}$", re.MULTILINE),
     "readme.txt": re.compile(rf"^Stable tag: {VERSION}$", re.MULTILINE),
     "languages/imazeo.pot": re.compile(rf'^"Project-Id-Version: Imazeo {VERSION}\\n"$', re.MULTILINE),
+    "includes/class-navigation.php": re.compile(
+        rf"wp_enqueue_style\(\s*'imazeo-admin',.*?,\s*'{VERSION}'\s*\)"
+    ),
     "includes/class-workspace.php": re.compile(
         rf"wp_enqueue_script\(\s*'imazeo-media-picker',.*?,\s*'{VERSION}',\s*true\s*\)"
     ),

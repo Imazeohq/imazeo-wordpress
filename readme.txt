@@ -15,12 +15,14 @@ Resize and convert images, process PDFs and Office documents, capture websites, 
 Connect an Imazeo project to WordPress to process media from your dashboard. Start with an attachment in the Media Library or choose a tool under **Media → Create with Imazeo**. Review the maximum credit cost before approving a job, then track its progress in the processing queue.
 
 * **Images.** Resize, crop, optimize, and convert one image or a batch. Import JPEG, PNG, WebP, AVIF or GIF results when the site's image editor supports the format.
-* **PDFs and Office documents.** Inspect PDFs, render pages as images, merge PDFs in order, and extract selected pages into a new PDF. Render image previews from DOCX, XLSX and PPTX files.
+* **PDF pages.** Merge, split, crop, resize, reorder, rotate and number pages. Render pages as images or extract text and embedded images.
+* **PDF editing.** Inspect and update metadata and form fields, add watermarks, redact areas, protect or unlock documents, and run OCR. Compress, flatten, repair or convert a document to PDF/A.
+* **Document conversion.** Create PDFs from images, HTML, websites, DOCX, XLSX and PPTX. Render a Word page, worksheet, slide or HTML as an image.
 * **Website screenshots.** Capture a public web page and use the result as a WordPress attachment.
 * **QR codes and barcodes.** Create code images for pages, products, or print. Manage dynamic QR destinations and view scan analytics when enabled for your project.
 * **Results and featured images.** Import supported results into the Media Library or download available files privately. Use the Image and File blocks to insert imported images and PDFs. Preview and replace a featured image on a post, page, or product, with the option to restore the previous image.
 
-The plugin is free and open source. Processing runs on the Imazeo service, subject to your project's plan, credits, and storage limits. A project API key is required. [Imazeo](https://imazeo.com/) · [API documentation](https://imazeo.com/docs/)
+The plugin is free and open source. Processing runs on the Imazeo service, subject to your project's plan, credits, and storage limits. A project API key is required. [WordPress guide](https://imazeo.com/docs/wordpress/) · [API documentation](https://imazeo.com/docs/)
 
 == Installation ==
 
@@ -46,6 +48,14 @@ Results imported into WordPress get their own attachment IDs and URLs. The featu
 
 Choose an image output for the QR code or rendered page, then select it in a WordPress Image block. Use a File block to link an imported PDF. SVG results are available as time-limited private downloads.
 
+= Can I keep a result out of the Media Library? =
+
+Choose private download before reviewing credits. Text extractions, unlocked PDFs, SVGs, PDF preview bundles and sets over ten files use private downloads automatically. Download from the queue within one hour. The site cache can evict a result earlier. This choice applies to the WordPress copy. Project storage is managed separately.
+
+= How do I check my site's configuration? =
+
+In Settings, review Site readiness for key storage, encryption, scheduled work and import formats. A host can supply the project key through `IMAZEO_API_KEY` in `wp-config.php`. Saving a key through Settings or queuing passwords, form changes, HTML or CSS requires OpenSSL and a unique WordPress `AUTH_KEY`. Responses are limited to 16 MiB.
+
 = Why is my job queued or marked as needing attention? =
 
 WordPress schedules work through WP-Cron. Check **Tools → Site Health** if a job stays queued. For an interrupted request, check the processing queue and Imazeo Project Library before approving another attempt. The plugin looks for a retained result when the project supports recovery.
@@ -54,9 +64,9 @@ WordPress schedules work through WP-Cron. Check **Tools → Site Health** if a j
 
 Disconnecting stops new work through this connection. Removing the plugin clears its settings, queue, and restoration pointers. Media already imported into WordPress remain ordinary attachments. Use the Imazeo Project Library or customer portal to manage remote files and dynamic QR links.
 
-== External service ==
+== External services ==
 
-Imazeo sends the project API key to api.imazeo.com when verifying a connection or making a project request. Quotes send the operation, unit count and whether a remote source is used. Approved work can send selected attachments, public URLs, QR or barcode text, and processing options. Remote originals and saved outputs can remain in the project. Dynamic QR redirects are served by Imazeo and may collect scan analytics when enabled. Importing an output places it in the WordPress uploads directory, where the site's existing access rules apply.
+Imazeo sends the project API key to api.imazeo.com when verifying a connection or making a project request. Quotes send the operation, unit count and whether a remote source is used. Choosing **Inspect selected PDF** sends the selected file immediately to retrieve metadata, form fields, thumbnails or a page image. Approved jobs can send attachments, public URLs, HTML and CSS, form values, PDF passwords, QR or barcode text and processing options. Project Library requests can transfer selected files, project identifiers, generation hints and dynamic QR settings. Remote originals and saved outputs can remain in the project. Dynamic QR redirects are served by Imazeo and may collect scan analytics when enabled. Importing an output places it in the WordPress uploads directory, where the site's existing access rules apply.
 
 [Service terms](https://imazeo.com/legal/terms/) · [Privacy notice](https://imazeo.com/legal/privacy/)
 

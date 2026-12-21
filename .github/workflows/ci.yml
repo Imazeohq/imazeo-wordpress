@@ -41,6 +41,7 @@ jobs:
       - run: find includes tests -name '*.php' -print0 | xargs -0 -n 1 php -l
       - run: php -l imazeo.php && php -l uninstall.php
       - run: php tests/unit.php
+      - run: php tests/screens.php
       - run: node --check assets/media-picker.js
       - run: composer validate
       - run: composer install --no-interaction --prefer-dist --no-progress

@@ -6,6 +6,7 @@
 use Imazeo\WordPress\Admin;
 use Imazeo\WordPress\Api;
 use Imazeo\WordPress\Connection;
+use Imazeo\WordPress\Document;
 use Imazeo\WordPress\Media;
 use Imazeo\WordPress\Operations;
 use Imazeo\WordPress\Processing;
@@ -15,6 +16,14 @@ use Imazeo\WordPress\Worker;
 
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'DAY_IN_SECONDS', 86400 );
+define( 'HOUR_IN_SECONDS', 3600 );
+define( 'AUTH_KEY', bin2hex( random_bytes( 32 ) ) );
+function get_current_blog_id(): int { return 1; }
+function set_transient( string $key, mixed $data, int $ttl ): bool {
+	expect( HOUR_IN_SECONDS === $ttl, 'Expire private files after one hour.' );
+	$GLOBALS['transients'][ $key ] = $data;
+	return true;
+}
 define( 'IMAZEO_API_KEY', 'imz_01111111-1111-4111-8111-111111111111.' . str_repeat( 'z', 43 ) );
 
 final class WP_Error {
@@ -103,7 +112,7 @@ function wp_check_filetype( string $file, array $mimes ): array { return array( 
 function wp_image_editor_supports( array $args ): bool { return true; }
 function wp_parse_url( string $url ): array|false { return parse_url( $url ); }
 
-foreach ( array( 'admin', 'api', 'connection', 'media', 'operations', 'processing', 'project-library', 'queue', 'worker' ) as $module ) {
+foreach ( array( 'admin', 'api', 'connection', 'media', 'document', 'operations', 'processing', 'project-library', 'queue', 'worker' ) as $module ) {
 	require __DIR__ . '/../includes/class-' . $module . '.php';
 }
 
@@ -245,8 +254,13 @@ $e = ( new Api( IMAZEO_API_KEY ) )->quote( $project );
 expect( is_wp_error( $e ) && 'credit_insufficient' === $e->get_error_code() && ! str_contains( $e->get_error_message(), 'Untrusted' ), 'Recognize insufficient credits without echoing service error text.' );
 
 $catalog = Operations::all();
-$workflow_operations = array_unique( array_merge( array( 'ApiKeyContextController_context' ), array_column( Operations::tasks(), 1 ), array_keys( Project_Library::commands() ) ) );
-expect( 46 === count( $catalog ) && ! array_diff( array_keys( $catalog ), $workflow_operations ) && ! array_diff( $workflow_operations, array_keys( $catalog ) ), 'Every reviewed project-key operation must map to a WordPress workflow.' );
+$workflow_operations = array_unique( array_merge( array( 'ApiKeyContextController_context' ), array_column( Operations::tasks(), 1 ), Operations::INSPECT, array_keys( Project_Library::commands() ) ) );
+expect( 76 === count( $catalog ) && ! array_diff( array_keys( $catalog ), $workflow_operations ) && ! array_diff( $workflow_operations, array_keys( $catalog ) ), 'Every reviewed project-key operation must map to a WordPress workflow.' );
+$kinds = $catalog['ProcessingController_quote']['body']['properties']['kind']['enum'];
+$tasks = array_column( Operations::tasks(), 2 );
+sort( $tasks );
+sort( $kinds );
+expect( $tasks === $kinds, 'Each quote kind must have exactly one Create tool.' );
 $docx = $catalog[ Operations::tasks()['docx'][1] ];
 expect( 'POST' === $docx['method'] && '/projects/{projectId}/conversions/docx' === $docx['path'] && $docx['multipart'], 'Submit DOCX as multipart to the engine route.' );
 expect( 3 === Operations::units( 'pdf_render', array( 'rangeStart' => 4, 'rangeEnd' => 6 ) ) && 10 === Operations::units( 'pdf_render', array( 'all' => true ) ), 'Review the correct upper bound for rendered pages.' );
@@ -313,5 +327,65 @@ $http[] = response( array( 'id' => $conversion_id, 'status' => 'running' ), 200,
 Worker::run();
 $state = Queue::state();
 expect( 'remote' === $state['jobs'][ $job_id ]['state'] && $state['jobs'][ $job_id ]['due'] > time(), 'Running conversions release the worker and schedule a later poll.' );
+
+$pdf = array( 'name' => 'source.pdf', 'mime' => 'application/pdf', 'bytes' => '%PDF-1.7' );
+$stamp = array( 'field' => 'image', 'name' => 'stamp.jpg', 'mime' => 'image/jpeg', 'bytes' => 'stamp' );
+$http[] = response( $pdf['bytes'], 200, array( 'content-type' => 'application/pdf' ) );
+$api->call( 'PdfController_pdfWatermark', $project, '', array( 'type' => 'image' ), array(), array( $pdf, $stamp ) );
+$args = end( $requests )[1];
+expect( 1 === substr_count( $args['body'], 'name="image"' ) && 1 === substr_count( $args['body'], 'name="file"' )
+	&& '13' === $args['headers']['X-Upload-Length'], 'Send the PDF and watermark exactly once and count both file lengths.' );
+expect( is_wp_error( $api->call( 'PdfController_pdfWatermark', $project, '', array( 'type' => 'image' ), array(), array( $pdf, $stamp, $stamp ) ) ), 'Reject duplicate watermark files.' );
+$layout = array( 'layout' => '3:0,2/1:90' );
+expect( Document::validate( 'pdf_organize', array(), $layout, 2, 0 ) && ! Document::validate( 'pdf_organize', array(), $layout, 1, 0 ), 'Validate supplemental slots.' );
+$http[] = response( $pdf['bytes'], 200, array( 'content-type' => 'application/pdf' ) );
+$api->call( 'PdfController_pdfOrganize', $project, '', $layout, array(), array( $pdf, array_replace( $pdf, array( 'name' => 'extra.pdf' ) ) ) );
+expect( 2 === substr_count( end( $requests )[1]['body'], 'name="file"' ), 'Organize supports repeated multipart files.' );
+expect( ! Document::validate( 'pdf_organize', array(), $layout, 3, 0 )
+	&& ! Document::validate( 'pdf_split', array(), array( 'splitMode' => 'ranges', 'ranges' => '4-2' ), 1, 0 ), 'Reject unused files and descending ranges.' );
+expect( Document::validate( 'pdf_redact', array( 'boxes' => '[{"page":1,"left":0,"top":40,"right":600,"bottom":1000}]' ), array(), 1, 0 )
+	&& ! Document::validate( 'pdf_crop', array(), array( 'cropBox' => '100,0,95,500' ), 1, 0 ), 'Validate displayed page coordinates.' );
+expect( Document::validate( 'pdf_form_fields', array( 'values' => '[{"name":"x","value":false},{"name":"y","value":null}]' ), array(), 1, 0 )
+	&& ! Document::validate( 'pdf_form_fields', array( 'values' => '[{"name":"x","value":true},{"name":"x","value":null}]' ), array(), 1, 0 ), 'Preserve false and null and reject duplicate changes.' );
+expect( ! Document::validate( 'pdf_split', array(), array( 'splitMode' => 'ranges' ), 1, 0 )
+	&& ! Document::validate( 'pdf_resize', array(), array( 'pageSize' => 'custom', 'widthMm' => 100 ), 1, 0 ), 'Reject missing ranges and incomplete custom sizes.' );
+$password = bin2hex( random_bytes( 16 ) );
+$office_options = array( 'password' => $password, 'preview' => false );
+$office = Operations::form( 'WebConversionController_docxToPdf' );
+$payload = Document::prepare( Operations::fields( $office['body'], array( 'pdf' => $office_options ) ) );
+expect( ! str_contains( json_encode( $payload ), $password ) && $office_options === json_decode( Document::payload( $payload )['pdf'], true ), 'Protect nested credentials until encoding Office layout as JSON.' );
+expect( is_wp_error( Document::payload( array_replace( $payload, array( 'sealed' => 'invalid' ) ) ) ), 'Never submit if a protected field cannot be decrypted.' );
+$http[] = response( $pdf['bytes'], 200, array( 'content-type' => 'application/pdf' ) );
+$api->call( 'PdfController_pdfProtect', $project, '', array(), array( 'password' => $password ), array( $pdf ) );
+$request = end( $requests );
+expect( ! str_contains( $request[0], $password ) && str_contains( $request[1]['body'], $password )
+	&& strpos( $request[1]['body'], 'name="password"' ) < strpos( $request[1]['body'], 'name="file"' ), 'Send form fields before binary data and keep passwords out of URLs.' );
+$part = array( 'pdf' => base64_encode( $pdf['bytes'] ) );
+$parts = Document::items( 'pdf_split', array( 'data' => array( 'parts' => array( $part, $part ) ) ) );
+expect( array( 1, 2 ) === array_keys( $parts ) && $parts[2]['bytes'] === $pdf['bytes'], 'Keep split results in order.' );
+expect( is_wp_error( Document::items( 'pdf_split', array( 'data' => array( 'parts' => array( array( 'pdf' => '???' ) ) ) ) ) ), 'Reject malformed split output.' );
+
+$review['token'] = wp_generate_uuid4();
+$review['tasks'][0] = Document::prepare( array( 'html' => '<h1>Offline test</h1>', 'preview' => true ) ) + array(
+	'task' => 'pdf_html', 'ids' => array(), 'hashes' => array(), 'download' => true,
+	'query' => array(), 'ceiling' => 2, 'units' => 1, 'fingerprint' => str_repeat( 'd', 64 ),
+);
+expect( Queue::store_review( 7, $review ) && 1 === Queue::enqueue( 7, $review['token'], $connection['generation'] ), 'Queue an HTML document.' );
+expect( ! str_contains( json_encode( Queue::state() ), 'Offline test' ), 'Never persist raw HTML in the queue.' );
+$http[] = cost( 2, 'pdf.html-to-pdf' );
+$http[] = response( $part + array( 'pageCount' => 1, 'firstPage' => 'iVBORw0KGgo=' ), 200, array( 'content-type' => 'application/json' ) );
+Worker::run();
+$request = end( $requests );
+$job_id = $request[1]['headers']['Idempotency-Key'];
+$finished = Queue::state()['jobs'][ $job_id ];
+expect( 'completed' === $finished['state'] && ! array_intersect( array_keys( $finished ), array( 'body', 'query', 'sealed' ) )
+	&& $finished['has_preview'] && array( 'pdf' ) === $finished['private_types']
+	&& $part['pdf'] === $transients[ Processing::PRIVATE_PREFIX . $job_id ]['files'][0]['data'], 'Download a private PDF with preview and discard the submitted payload.' );
+$http[] = response( json_encode( array( 'error' => array( 'code' => 'PDF_OWNER_PASSWORD_REQUIRED' ) ) ), 400 );
+$error = $api->call( 'PdfController_pdfUnlock', $project, '', array(), array( 'password' => $password ), array( $pdf ) );
+expect( is_wp_error( $error ) && str_contains( $error->get_error_message(), 'owner password' ) && ! str_contains( $error->get_error_message(), $password ), 'Return actionable PDF errors without disclosing credentials.' );
+$http[] = response( array( 'id' => wp_generate_uuid4() ), 200, array( 'content-type' => 'application/json' ) );
+$api->call( 'ToolArtifactsController_save', $project, '', array(), array( 'kind' => 'pdf_merge', 'displayName' => 'Merged PDF', 'contentType' => 'application/pdf' ), array( $pdf ) );
+expect( 1 === substr_count( end( $requests )[1]['body'], 'name="file"' ), 'Save an artifact with exactly one file.' );
 expect( ! $http, 'All mock HTTP responses must be consumed.' );
 echo "Passed coverage, request, permission, byte validation, review, CAS, credit, queue and recovery checks.\n";

@@ -10,6 +10,164 @@
     "body": {},
     "multipart": false
   },
+  "ProcessingController_quote": {
+    "method": "POST",
+    "path": "/projects/{projectId}/credits/quote",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "units"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "code.qr",
+            "code.barcode",
+            "pdf.info",
+            "pdf.render",
+            "pdf.merge",
+            "pdf.extract",
+            "pdf.compress",
+            "pdf.flatten",
+            "pdf.repair",
+            "pdf.text",
+            "pdf.images",
+            "pdf.ocr",
+            "pdf.pdfa",
+            "pdf.metadata",
+            "pdf.form-fields",
+            "pdf.organize",
+            "pdf.watermark",
+            "pdf.page-numbers",
+            "pdf.crop",
+            "pdf.resize",
+            "pdf.split",
+            "pdf.protect",
+            "pdf.unlock",
+            "pdf.redact",
+            "image.transform",
+            "image.to-pdf",
+            "docx.render",
+            "xlsx.render",
+            "pptx.render",
+            "website.capture",
+            "html.capture",
+            "pdf.html-to-pdf",
+            "pdf.website-to-pdf",
+            "docx.to-pdf",
+            "xlsx.to-pdf",
+            "pptx.to-pdf"
+          ]
+        },
+        "units": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "remote": {
+          "type": "boolean",
+          "enum": [
+            true,
+            false
+          ]
+        }
+      }
+    },
+    "multipart": false
+  },
+  "ProcessingController_result": {
+    "method": "GET",
+    "path": "/projects/{projectId}/operations/{id}/result",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ProcessingController_status": {
+    "method": "GET",
+    "path": "/projects/{projectId}/operations/{id}",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ProcessingController_lookup": {
+    "method": "POST",
+    "path": "/projects/{projectId}/operations/lookup",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "kind",
+        "key"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "code.qr",
+            "code.barcode",
+            "pdf.info",
+            "pdf.render",
+            "pdf.merge",
+            "pdf.extract",
+            "pdf.compress",
+            "pdf.flatten",
+            "pdf.repair",
+            "pdf.text",
+            "pdf.images",
+            "pdf.ocr",
+            "pdf.pdfa",
+            "pdf.metadata",
+            "pdf.form-fields",
+            "pdf.organize",
+            "pdf.watermark",
+            "pdf.page-numbers",
+            "pdf.crop",
+            "pdf.resize",
+            "pdf.split",
+            "pdf.protect",
+            "pdf.unlock",
+            "pdf.redact",
+            "image.transform",
+            "image.to-pdf",
+            "remote.fetch",
+            "docx.render",
+            "xlsx.render",
+            "pptx.render",
+            "website.capture",
+            "html.capture",
+            "pdf.html-to-pdf",
+            "pdf.website-to-pdf",
+            "docx.to-pdf",
+            "xlsx.to-pdf",
+            "pptx.to-pdf"
+          ]
+        },
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "multipart": false
+  },
   "ImagesController_upload": {
     "method": "POST",
     "path": "/projects/{projectId}/images",
@@ -88,1333 +246,6 @@
       "type": "object",
       "required": [],
       "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "TransformsController_list": {
-    "method": "GET",
-    "path": "/projects/{projectId}/transforms",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "page": {
-          "minimum": 1,
-          "type": "integer"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "type": "integer"
-        }
-      }
-    },
-    "body": {},
-    "multipart": false
-  },
-  "TransformsController_create": {
-    "method": "POST",
-    "path": "/projects/{projectId}/transforms",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {
-      "type": "object",
-      "properties": {
-        "imageId": {
-          "type": "string",
-          "description": "Exactly one of imageId or url is required."
-        },
-        "url": {
-          "type": "string",
-          "description": "Public HTTP(S) image URL; each request revalidates and fetches it."
-        },
-        "mode": {
-          "type": "string",
-          "enum": [
-            "PERSIST",
-            "CACHE",
-            "EPHEMERAL"
-          ]
-        },
-        "maxOutputBytes": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 104857600,
-          "description": "Output byte ceiling reserved before work; actual bytes are committed."
-        },
-        "transform": {
-          "type": "object",
-          "properties": {
-            "width": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "height": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 10000
-            },
-            "fit": {
-              "type": "string",
-              "enum": [
-                "cover",
-                "contain",
-                "inside",
-                "fill"
-              ],
-              "description": "Default cover when width and height are provided, otherwise inside. cover/contain/fill require both dimensions."
-            },
-            "crop": {
-              "type": "object",
-              "required": [
-                "left",
-                "top",
-                "width",
-                "height"
-              ],
-              "properties": {
-                "left": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 25000000
-                },
-                "top": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 25000000
-                },
-                "width": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 10000
-                },
-                "height": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 10000
-                }
-              }
-            },
-            "format": {
-              "type": "string",
-              "enum": [
-                "jpeg",
-                "png",
-                "webp",
-                "avif",
-                "gif"
-              ]
-            },
-            "quality": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100
-            },
-            "rotate": {
-              "type": "integer",
-              "enum": [
-                -360,
-                -270,
-                -180,
-                -90,
-                0,
-                90,
-                180,
-                270,
-                360
-              ]
-            },
-            "flip": {
-              "type": "boolean",
-              "description": "Mirror vertically (top to bottom)."
-            },
-            "flop": {
-              "type": "boolean",
-              "description": "Mirror horizontally (left to right)."
-            },
-            "optimize": {
-              "type": "boolean"
-            },
-            "stripMetadata": {
-              "type": "boolean",
-              "enum": [
-                true
-              ],
-              "description": "Metadata is always stripped. Only true is accepted."
-            },
-            "grayscale": {
-              "type": "boolean",
-              "description": "Convert to greyscale when true."
-            },
-            "negate": {
-              "type": "boolean",
-              "description": "Invert colour channels when true; alpha is preserved unchanged."
-            },
-            "blur": {
-              "type": "number",
-              "minimum": 0.3,
-              "maximum": 10,
-              "description": "Gaussian blur sigma. Omit to skip blur."
-            },
-            "sharpen": {
-              "type": "number",
-              "minimum": 0.5,
-              "maximum": 5,
-              "description": "Sharpen sigma. Omit to skip sharpen."
-            },
-            "brightness": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 3,
-              "description": "Modulate brightness multiplier (1 = unchanged). Omit to leave brightness alone."
-            },
-            "saturation": {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 3,
-              "description": "Modulate saturation multiplier (1 = unchanged). Omit to leave saturation alone."
-            },
-            "hue": {
-              "type": "integer",
-              "minimum": -180,
-              "maximum": 180,
-              "description": "Hue rotation in degrees. Omit to leave hue alone."
-            },
-            "trim": {
-              "description": "Trim near-background borders after orientation. `true` uses threshold 10; or `{ threshold: 1–100 }`.",
-              "oneOf": [
-                {
-                  "type": "boolean",
-                  "enum": [
-                    true
-                  ]
-                },
-                {
-                  "type": "object",
-                  "required": [
-                    "threshold"
-                  ],
-                  "properties": {
-                    "threshold": {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 100
-                    }
-                  }
-                }
-              ]
-            },
-            "extend": {
-              "type": "object",
-              "required": [
-                "top",
-                "right",
-                "bottom",
-                "left"
-              ],
-              "description": "Padding in pixels after effects. Each side 0–MAX_OUTPUT_DIMENSION; totals capped; at least one side > 0.",
-              "properties": {
-                "top": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 10000
-                },
-                "right": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 10000
-                },
-                "bottom": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 10000
-                },
-                "left": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 10000
-                }
-              }
-            },
-            "background": {
-              "type": "string",
-              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
-              "description": "Hex colour for contain letterbox, extend padding, and JPEG flatten. Default #ffffff matches legacy behaviour."
-            },
-            "position": {
-              "type": "string",
-              "enum": [
-                "center",
-                "entropy",
-                "attention"
-              ],
-              "description": "Resize focal position (mainly for cover). Default center matches legacy Sharp centre."
-            }
-          }
-        }
-      },
-      "oneOf": [
-        {
-          "required": [
-            "imageId"
-          ]
-        },
-        {
-          "required": [
-            "url"
-          ]
-        }
-      ]
-    },
-    "multipart": false
-  },
-  "TransformsController_get": {
-    "method": "GET",
-    "path": "/projects/{projectId}/transforms/{id}",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "TransformsController_remove": {
-    "method": "DELETE",
-    "path": "/projects/{projectId}/transforms/{id}",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "TransformsController_content": {
-    "method": "GET",
-    "path": "/projects/{projectId}/transforms/{id}/content",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ProcessingController_quote": {
-    "method": "POST",
-    "path": "/projects/{projectId}/credits/quote",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "kind",
-        "units"
-      ],
-      "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "code.qr",
-            "code.barcode",
-            "pdf.info",
-            "pdf.render",
-            "pdf.merge",
-            "pdf.extract",
-            "image.transform",
-            "docx.render",
-            "xlsx.render",
-            "pptx.render",
-            "website.capture"
-          ]
-        },
-        "units": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "remote": {
-          "type": "boolean",
-          "enum": [
-            true,
-            false
-          ]
-        }
-      }
-    },
-    "multipart": false
-  },
-  "ProcessingController_lookup": {
-    "method": "POST",
-    "path": "/projects/{projectId}/operations/lookup",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "kind",
-        "key"
-      ],
-      "properties": {
-        "kind": {
-          "type": "string",
-          "enum": [
-            "code.qr",
-            "code.barcode",
-            "pdf.info",
-            "pdf.render",
-            "pdf.merge",
-            "pdf.extract",
-            "image.transform",
-            "remote.fetch",
-            "docx.render",
-            "xlsx.render",
-            "pptx.render",
-            "website.capture"
-          ]
-        },
-        "key": {
-          "type": "string"
-        }
-      }
-    },
-    "multipart": false
-  },
-  "ProcessingController_status": {
-    "method": "GET",
-    "path": "/projects/{projectId}/operations/{id}",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ProcessingController_result": {
-    "method": "GET",
-    "path": "/projects/{projectId}/operations/{id}/result",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_capabilities": {
-    "method": "GET",
-    "path": "/projects/{projectId}/conversions/capabilities",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_lookup": {
-    "method": "GET",
-    "path": "/projects/{projectId}/conversions/lookup",
-    "query": {
-      "type": "object",
-      "required": [
-        "key"
-      ],
-      "properties": {
-        "key": {
-          "type": "string"
-        }
-      }
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_list": {
-    "method": "GET",
-    "path": "/projects/{projectId}/conversions",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "engine": {
-          "type": "string",
-          "enum": [
-            "docx",
-            "xlsx",
-            "pptx",
-            "website"
-          ]
-        }
-      }
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_create": {
-    "method": "POST",
-    "path": "/projects/{projectId}/conversions/docx",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "page": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 50
-        },
-        "scale": {
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 6
-        },
-        "format": {
-          "type": "string",
-          "enum": [
-            "png",
-            "jpeg",
-            "webp"
-          ]
-        },
-        "quality": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "fitSinglePage": {
-          "type": "boolean"
-        },
-        "honorWordPageBreaks": {
-          "type": "boolean"
-        },
-        "renderHeaders": {
-          "type": "boolean"
-        },
-        "renderFooters": {
-          "type": "boolean"
-        },
-        "renderFootnotes": {
-          "type": "boolean"
-        },
-        "renderEndnotes": {
-          "type": "boolean"
-        },
-        "repairBrokenRelationships": {
-          "type": "boolean"
-        },
-        "unwrapSdt": {
-          "type": "boolean"
-        },
-        "collapseMcAlternate": {
-          "type": "boolean"
-        },
-        "ignoreImageWrap": {
-          "type": "boolean"
-        },
-        "ignoreTableWrap": {
-          "type": "boolean"
-        },
-        "applyWordChrome": {
-          "type": "boolean"
-        },
-        "normalizeTheme": {
-          "type": "boolean"
-        },
-        "renderChanges": {
-          "type": "boolean"
-        }
-      }
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "file"
-      ],
-      "properties": {
-        "file": {
-          "type": "string",
-          "format": "binary"
-        }
-      }
-    },
-    "multipart": true
-  },
-  "ConversionsController_xlsx": {
-    "method": "POST",
-    "path": "/projects/{projectId}/conversions/xlsx",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "page": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 50
-        },
-        "scale": {
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 6
-        },
-        "format": {
-          "type": "string",
-          "enum": [
-            "png",
-            "jpeg",
-            "webp"
-          ]
-        },
-        "quality": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "engine": {
-          "type": "string",
-          "enum": [
-            "xlsx"
-          ]
-        },
-        "sheet": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 50
-        },
-        "renderMode": {
-          "type": "string",
-          "enum": [
-            "sheet",
-            "print"
-          ]
-        },
-        "range": {
-          "type": "string",
-          "maxLength": 40,
-          "description": "Optional A1:B20 cell range."
-        },
-        "showGridLines": {
-          "type": "boolean"
-        },
-        "paperSize": {
-          "type": "string",
-          "enum": [
-            "saved",
-            "A3",
-            "A4",
-            "A5",
-            "Letter",
-            "Legal",
-            "Tabloid",
-            "B5"
-          ]
-        }
-      }
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "file"
-      ],
-      "properties": {
-        "file": {
-          "type": "string",
-          "format": "binary"
-        }
-      }
-    },
-    "multipart": true
-  },
-  "ConversionsController_pptx": {
-    "method": "POST",
-    "path": "/projects/{projectId}/conversions/pptx",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "page": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 50
-        },
-        "scale": {
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 6
-        },
-        "format": {
-          "type": "string",
-          "enum": [
-            "png",
-            "jpeg",
-            "webp"
-          ]
-        },
-        "quality": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "engine": {
-          "type": "string",
-          "enum": [
-            "pptx"
-          ]
-        }
-      }
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "file"
-      ],
-      "properties": {
-        "file": {
-          "type": "string",
-          "format": "binary"
-        }
-      }
-    },
-    "multipart": true
-  },
-  "ConversionsController_website": {
-    "method": "POST",
-    "path": "/projects/{projectId}/conversions/website",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "page": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 50
-        },
-        "scale": {
-          "type": "number",
-          "minimum": 0.1,
-          "maximum": 6
-        },
-        "format": {
-          "type": "string",
-          "enum": [
-            "png",
-            "jpeg",
-            "webp"
-          ]
-        },
-        "quality": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 100
-        },
-        "engine": {
-          "type": "string",
-          "enum": [
-            "website"
-          ]
-        },
-        "mode": {
-          "type": "string",
-          "enum": [
-            "viewport",
-            "fullPage",
-            "element",
-            "clip"
-          ]
-        },
-        "width": {
-          "type": "number",
-          "minimum": 240,
-          "maximum": 3840
-        },
-        "height": {
-          "type": "number",
-          "minimum": 240,
-          "maximum": 2160
-        },
-        "selector": {
-          "type": "string",
-          "maxLength": 200
-        },
-        "clipX": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 30000
-        },
-        "clipY": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 30000
-        },
-        "clipWidth": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 3840
-        },
-        "clipHeight": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 16000
-        },
-        "javascriptEnabled": {
-          "type": "boolean"
-        },
-        "blockTrackers": {
-          "type": "boolean"
-        },
-        "autoScroll": {
-          "type": "boolean"
-        },
-        "freezeAnimations": {
-          "type": "boolean"
-        },
-        "omitBackground": {
-          "type": "boolean"
-        },
-        "colorScheme": {
-          "type": "string",
-          "enum": [
-            "light",
-            "dark"
-          ]
-        },
-        "reducedMotion": {
-          "type": "boolean"
-        },
-        "waitUntil": {
-          "type": "string",
-          "enum": [
-            "load",
-            "domcontentloaded",
-            "networkidle2"
-          ]
-        },
-        "waitMs": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 3000
-        }
-      }
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "url"
-      ],
-      "properties": {
-        "url": {
-          "type": "string",
-          "maxLength": 2048,
-          "description": "Public HTTP(S) URL. No authentication or cookies."
-        }
-      }
-    },
-    "multipart": false
-  },
-  "ConversionsController_get": {
-    "method": "GET",
-    "path": "/projects/{projectId}/conversions/{id}",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_cancel": {
-    "method": "POST",
-    "path": "/projects/{projectId}/conversions/{id}/cancel",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_save": {
-    "method": "POST",
-    "path": "/projects/{projectId}/conversions/{id}/save",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "ConversionsController_download": {
-    "method": "GET",
-    "path": "/projects/{projectId}/conversions/{id}/download",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "DynamicCodesController_capabilities": {
-    "method": "GET",
-    "path": "/projects/{projectId}/dynamic-codes/capabilities",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "DynamicCodesController_list": {
-    "method": "GET",
-    "path": "/projects/{projectId}/dynamic-codes",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "page": {
-          "minimum": 1,
-          "type": "integer"
-        },
-        "limit": {
-          "minimum": 1,
-          "maximum": 100,
-          "type": "integer"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "active",
-            "paused",
-            "deleted"
-          ]
-        },
-        "search": {
-          "type": "string",
-          "maxLength": 100
-        }
-      }
-    },
-    "body": {},
-    "multipart": false
-  },
-  "DynamicCodesController_create": {
-    "method": "POST",
-    "path": "/projects/{projectId}/dynamic-codes",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "name",
-        "destination"
-      ],
-      "properties": {
-        "analyticsEnabled": {
-          "type": "boolean"
-        },
-        "name": {
-          "type": "string"
-        },
-        "destination": {
-          "type": "string",
-          "maxLength": 2048
-        }
-      }
-    },
-    "multipart": false
-  },
-  "DynamicCodesController_detail": {
-    "method": "GET",
-    "path": "/projects/{projectId}/dynamic-codes/{id}",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {},
-    "multipart": false
-  },
-  "DynamicCodesController_edit": {
-    "method": "PATCH",
-    "path": "/projects/{projectId}/dynamic-codes/{id}",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {}
-    },
-    "body": {
-      "type": "object",
-      "required": [
-        "expectedRevision"
-      ],
-      "properties": {
-        "analyticsEnabled": {
-          "type": "boolean"
-        },
-        "qrOptions": {
-          "type": "object",
-          "required": [
-            "content"
-          ],
-          "properties": {
-            "transparent": {
-              "type": "boolean",
-              "description": "Export without a background. Scan checks use a white surface."
-            },
-            "design": {
-              "type": "object",
-              "required": [
-                "schemaVersion",
-                "template",
-                "templateVersion"
-              ],
-              "properties": {
-                "moduleShape": {
-                  "type": "string",
-                  "enum": [
-                    "square",
-                    "rounded",
-                    "dots",
-                    "soft",
-                    "classy"
-                  ]
-                },
-                "finderOuter": {
-                  "type": "string",
-                  "enum": [
-                    "square",
-                    "rounded",
-                    "circle"
-                  ]
-                },
-                "finderInner": {
-                  "type": "string",
-                  "enum": [
-                    "square",
-                    "rounded",
-                    "dot"
-                  ]
-                },
-                "fill": {
-                  "type": "string",
-                  "enum": [
-                    "solid",
-                    "linear"
-                  ]
-                },
-                "textAlign": {
-                  "type": "string",
-                  "enum": [
-                    "left",
-                    "center",
-                    "right"
-                  ]
-                },
-                "fontFamily": {
-                  "type": "string",
-                  "enum": [
-                    "sans",
-                    "serif",
-                    "mono"
-                  ]
-                },
-                "fontWeight": {
-                  "type": "string",
-                  "enum": [
-                    "normal",
-                    "bold"
-                  ]
-                },
-                "barTextAlign": {
-                  "type": "string",
-                  "enum": [
-                    "left",
-                    "center",
-                    "right"
-                  ]
-                },
-                "barTextPosition": {
-                  "type": "string",
-                  "enum": [
-                    "above",
-                    "below"
-                  ]
-                },
-                "moduleScale": {
-                  "type": "integer",
-                  "minimum": 85,
-                  "maximum": 100
-                },
-                "gradientAngle": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 180
-                },
-                "logoScale": {
-                  "type": "integer",
-                  "minimum": 8,
-                  "maximum": 20
-                },
-                "logoPadding": {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 2
-                },
-                "captionSize": {
-                  "type": "integer",
-                  "minimum": 8,
-                  "maximum": 24
-                },
-                "quietZone": {
-                  "type": "integer",
-                  "minimum": 12,
-                  "maximum": 32
-                },
-                "barTextSize": {
-                  "type": "integer",
-                  "minimum": 8,
-                  "maximum": 20
-                },
-                "finderColor": {
-                  "type": "string",
-                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
-                },
-                "finderInnerColor": {
-                  "type": "string",
-                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
-                },
-                "gradientColor": {
-                  "type": "string",
-                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
-                },
-                "frameColor": {
-                  "type": "string",
-                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
-                },
-                "captionColor": {
-                  "type": "string",
-                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
-                },
-                "headline": {
-                  "type": "string",
-                  "maxLength": 60
-                },
-                "subtitle": {
-                  "type": "string",
-                  "maxLength": 100
-                },
-                "schemaVersion": {
-                  "type": "number",
-                  "enum": [
-                    1
-                  ]
-                },
-                "template": {
-                  "type": "string",
-                  "enum": [
-                    "classic",
-                    "rounded",
-                    "dots",
-                    "label"
-                  ]
-                },
-                "templateVersion": {
-                  "type": "number",
-                  "enum": [
-                    1
-                  ]
-                },
-                "frame": {
-                  "type": "string",
-                  "enum": [
-                    "none",
-                    "line",
-                    "rounded",
-                    "brackets",
-                    "badge"
-                  ]
-                },
-                "caption": {
-                  "type": "string",
-                  "maxLength": 60
-                },
-                "logoImageId": {
-                  "type": "string",
-                  "description": "Ready owned raster image in the same project; at most 1 MiB and 1 MP. QR only."
-                }
-              },
-              "description": "Static designer: four-module minimum margin, minimum three pixels per module, high ECC for logos; exact-payload scan check."
-            },
-            "content": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 2048,
-              "description": "Text to encode. Also subject to the configured UTF-8 byte limit (default 2048 bytes)."
-            },
-            "format": {
-              "type": "string",
-              "enum": [
-                "png",
-                "svg"
-              ]
-            },
-            "size": {
-              "type": "integer",
-              "minimum": 128,
-              "maximum": 1024,
-              "description": "Output edge in pixels; configured limits may be lower."
-            },
-            "margin": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 16,
-              "description": "Quiet-zone margin in modules."
-            },
-            "errorCorrection": {
-              "type": "string",
-              "enum": [
-                "L",
-                "M",
-                "Q",
-                "H"
-              ],
-              "description": "Error correction level: low, medium, quartile, high."
-            },
-            "foreground": {
-              "type": "string",
-              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
-              "description": "Foreground hex colour (#RGB or #RRGGBB)."
-            },
-            "background": {
-              "type": "string",
-              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
-              "description": "Background hex colour (#RGB or #RRGGBB)."
-            }
-          }
-        },
-        "expectedRevision": {
-          "type": "number"
-        },
-        "name": {
-          "type": "string"
-        },
-        "destination": {
-          "type": "string"
-        },
-        "status": {
-          "type": "string",
-          "enum": [
-            "active",
-            "paused",
-            "deleted"
-          ]
-        }
-      }
-    },
-    "multipart": false
-  },
-  "DynamicCodesController_analytics": {
-    "method": "GET",
-    "path": "/projects/{projectId}/dynamic-codes/{id}/analytics",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "days": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 90
-        },
-        "device": {
-          "type": "string",
-          "enum": [
-            "desktop",
-            "mobile",
-            "tablet",
-            "bot",
-            "unknown"
-          ]
-        },
-        "browser": {
-          "type": "string",
-          "enum": [
-            "chrome",
-            "edge",
-            "firefox",
-            "safari",
-            "other",
-            "unknown"
-          ]
-        },
-        "country": {
-          "type": "string",
-          "description": "ISO 3166-1 alpha-2 country or unknown"
-        },
-        "bot": {
-          "type": "boolean"
-        }
-      }
-    },
-    "body": {},
-    "multipart": false
-  },
-  "DynamicCodesController_csv": {
-    "method": "GET",
-    "path": "/projects/{projectId}/dynamic-codes/{id}/analytics/export",
-    "query": {
-      "type": "object",
-      "required": [],
-      "properties": {
-        "days": {
-          "type": "number",
-          "minimum": 1,
-          "maximum": 90
-        },
-        "device": {
-          "type": "string",
-          "enum": [
-            "desktop",
-            "mobile",
-            "tablet",
-            "bot",
-            "unknown"
-          ]
-        },
-        "browser": {
-          "type": "string",
-          "enum": [
-            "chrome",
-            "edge",
-            "firefox",
-            "safari",
-            "other",
-            "unknown"
-          ]
-        },
-        "country": {
-          "type": "string",
-          "description": "ISO 3166-1 alpha-2 country or unknown"
-        },
-        "bot": {
-          "type": "boolean"
-        }
-      }
     },
     "body": {},
     "multipart": false
@@ -1950,6 +781,124 @@
     },
     "multipart": true
   },
+  "PdfController_pdfMetadataSource": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/metadata/source",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfMetadata": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/metadata",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "keywords": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfFormFieldsSource": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/form-fields/source",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfFormFields": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/form-fields",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file",
+        "values"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "values": {
+          "type": "string",
+          "maxLength": 65536,
+          "description": "JSON array of {name, value} for changed fields. Use strings for text and single choices, booleans for checkboxes, arrays of export values for multi-select choices, and null to clear a single dropdown or list choice."
+        }
+      }
+    },
+    "multipart": true
+  },
   "PdfController_pdfRender": {
     "method": "POST",
     "path": "/projects/{projectId}/tools/pdf/render",
@@ -1995,6 +944,143 @@
           "minimum": 1,
           "maximum": 100,
           "description": "JPEG/WebP encoder quality; PNG ignores this value."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfText": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/text",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages and inclusive ranges, numbered from 1. Omit to extract text from all pages."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfImages": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/images",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages and inclusive ranges, numbered from 1. Omit to extract images from all pages."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfOcr": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/ocr",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "eng",
+            "spa",
+            "fra"
+          ]
+        },
+        "recognitionQuality": {
+          "type": "string",
+          "enum": [
+            "standard",
+            "high"
+          ]
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages and inclusive ranges. Omit for all pages. A run can recognize up to ten scanned pages."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfArchive": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/pdfa",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "part": {
+          "type": "number",
+          "enum": [
+            1,
+            2,
+            3
+          ],
+          "description": "PDF/A part, targeting conformance level B."
         }
       }
     },
@@ -2077,6 +1163,520 @@
     },
     "multipart": true
   },
+  "PdfController_pdfThumbnails": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/organize/thumbnails",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfOrganize": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/organize",
+    "query": {
+      "type": "object",
+      "required": [
+        "layout"
+      ],
+      "properties": {
+        "layout": {
+          "type": "string",
+          "maxLength": 1099,
+          "pattern": "^(?:(?:[2-9]|10)\\/)?[1-9]\\d{0,2}:(?:0|90|180|270)(?:,(?:(?:[2-9]|10)\\/)?[1-9]\\d{0,2}:(?:0|90|180|270))*$",
+          "description": "Ordered page:rotation entries for the first PDF. Prefix a page with its 1-based supplemental file slot, such as 2/3:90. Pages can repeat or be omitted. Rotation is clockwise relative to each source."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "description": "Upload the primary PDF first, then repeat file for each supplemental PDF in layout slot order.",
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "binary"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfCompress": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/compress",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "level": {
+          "type": "string",
+          "enum": [
+            "lossless",
+            "balanced",
+            "strong"
+          ],
+          "description": "Lossless preserves image quality. Balanced and strong can downsample and recompress eligible embedded images."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfFlatten": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/flatten",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "target": {
+          "type": "string",
+          "enum": [
+            "both",
+            "forms",
+            "annotations"
+          ],
+          "description": "Flatten form fields, markup annotations, or both."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfRepair": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/repair",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfWatermark": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/watermark",
+    "query": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "image"
+          ],
+          "description": "Use the matching text or image multipart part."
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages or inclusive page ranges, numbered from 1. Omit to watermark all pages."
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "top-left",
+            "top-center",
+            "top-right",
+            "middle-left",
+            "center",
+            "middle-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right"
+          ]
+        },
+        "opacity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "description": "Watermark opacity in percent."
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 25,
+          "maximum": 400,
+          "description": "Image watermark size as a percentage of its automatic size."
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "helvetica",
+            "helvetica-bold",
+            "times-roman",
+            "times-bold",
+            "courier",
+            "courier-bold"
+          ],
+          "description": "Font for text watermarks."
+        },
+        "fontSize": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 144,
+          "description": "Text font size in points. Omit to size text automatically."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Text color as a six-digit hexadecimal value."
+        },
+        "rotation": {
+          "type": "integer",
+          "minimum": -180,
+          "maximum": 180,
+          "description": "Rotation in degrees counterclockwise on the displayed page."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Single line of Latin text for type=text."
+        },
+        "image": {
+          "type": "string",
+          "description": "A PNG, JPEG or WebP image for type=image.",
+          "format": "binary"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "text"
+          ]
+        },
+        {
+          "required": [
+            "image"
+          ]
+        }
+      ]
+    },
+    "multipart": true
+  },
+  "PdfController_pdfPageNumbers": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/page-numbers",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "font": {
+          "type": "string",
+          "enum": [
+            "helvetica",
+            "helvetica-bold",
+            "times-roman",
+            "times-bold",
+            "courier",
+            "courier-bold"
+          ],
+          "description": "Font for page number labels."
+        },
+        "fontSize": {
+          "type": "integer",
+          "minimum": 6,
+          "maximum": 144,
+          "description": "Font size in points. Omit for automatic sizing."
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Text color as a six-digit hexadecimal value."
+        },
+        "numberFormat": {
+          "type": "string",
+          "enum": [
+            "number",
+            "page",
+            "page-of-total"
+          ],
+          "description": "Label style: 1, Page 1, or Page 1 of 10. The total is the last number in the sequence."
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages or inclusive page ranges, numbered from 1. Omit to number all pages."
+        },
+        "position": {
+          "type": "string",
+          "enum": [
+            "top-left",
+            "top-center",
+            "top-right",
+            "bottom-left",
+            "bottom-center",
+            "bottom-right"
+          ]
+        },
+        "startNumber": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999999,
+          "description": "Number printed on the first page being numbered."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfSplit": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/split",
+    "query": {
+      "type": "object",
+      "required": [
+        "splitMode"
+      ],
+      "properties": {
+        "splitMode": {
+          "type": "string",
+          "enum": [
+            "ranges",
+            "pages"
+          ],
+          "description": "Create a separate PDF for each range or each page."
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Required in ranges mode. A comma-separated list of 1-based pages or inclusive ranges, in output order."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfProtect": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/protect",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file",
+        "password"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 127,
+          "description": "Password required to open the result, up to 127 UTF-8 bytes.",
+          "format": "password"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfUnlock": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/unlock",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file",
+        "password"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 127,
+          "description": "Current password, up to 127 UTF-8 bytes. Restricted PDFs require the owner password.",
+          "format": "password"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfRedactSource": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/redact/source",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfRedact": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/redact",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file",
+        "boxes"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "boxes": {
+          "type": "string",
+          "description": "JSON array of up to 50 rectangles. Pages are 1-based. Integer coordinates range from 0 to 1000 relative to the top-left of the displayed page."
+        }
+      }
+    },
+    "multipart": true
+  },
   "ToolArtifactsController_save": {
     "method": "POST",
     "path": "/projects/{projectId}/tools/artifacts",
@@ -2106,6 +1706,31 @@
             "pdf_render",
             "pdf_merge",
             "pdf_extract",
+            "pdf_compress",
+            "pdf_flatten",
+            "pdf_repair",
+            "pdf_text",
+            "pdf_images",
+            "pdf_ocr",
+            "pdf_pdfa",
+            "pdf_metadata",
+            "pdf_form_fields",
+            "pdf_organize",
+            "pdf_watermark",
+            "pdf_page_numbers",
+            "pdf_crop",
+            "pdf_resize",
+            "pdf_split",
+            "pdf_protect",
+            "pdf_unlock",
+            "pdf_redact",
+            "pdf_html",
+            "pdf_website",
+            "pdf_docx",
+            "pdf_xlsx",
+            "pdf_pptx",
+            "pdf_image",
+            "html_capture",
             "image_transform"
           ]
         },
@@ -2121,6 +1746,10 @@
         },
         "sourceImageId": {
           "type": "string"
+        },
+        "password": {
+          "type": "string",
+          "description": "Validates a password-protected generated PDF. Never stored on the artifact."
         }
       }
     },
@@ -2153,11 +1782,36 @@
             "pdf_render",
             "pdf_merge",
             "pdf_extract",
+            "pdf_compress",
+            "pdf_flatten",
+            "pdf_repair",
+            "pdf_text",
+            "pdf_images",
+            "pdf_ocr",
+            "pdf_pdfa",
+            "pdf_metadata",
+            "pdf_form_fields",
+            "pdf_organize",
+            "pdf_watermark",
+            "pdf_page_numbers",
+            "pdf_crop",
+            "pdf_resize",
+            "pdf_split",
+            "pdf_protect",
+            "pdf_unlock",
+            "pdf_redact",
+            "pdf_html",
+            "pdf_website",
+            "pdf_docx",
+            "pdf_xlsx",
+            "pdf_pptx",
+            "pdf_image",
             "image_transform",
             "docx_render",
             "xlsx_render",
             "pptx_render",
-            "website_capture"
+            "website_capture",
+            "html_capture"
           ]
         }
       }
@@ -2262,5 +1916,2340 @@
     },
     "body": {},
     "multipart": false
+  },
+  "ConversionsController_capabilities": {
+    "method": "GET",
+    "path": "/projects/{projectId}/conversions/capabilities",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ConversionsController_lookup": {
+    "method": "GET",
+    "path": "/projects/{projectId}/conversions/lookup",
+    "query": {
+      "type": "object",
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ConversionsController_list": {
+    "method": "GET",
+    "path": "/projects/{projectId}/conversions",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "engine": {
+          "type": "string",
+          "enum": [
+            "docx",
+            "xlsx",
+            "pptx",
+            "website"
+          ]
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ConversionsController_get": {
+    "method": "GET",
+    "path": "/projects/{projectId}/conversions/{id}",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ConversionsController_create": {
+    "method": "POST",
+    "path": "/projects/{projectId}/conversions/docx",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "fitSinglePage": {
+          "type": "boolean"
+        },
+        "honorWordPageBreaks": {
+          "type": "boolean"
+        },
+        "renderHeaders": {
+          "type": "boolean"
+        },
+        "renderFooters": {
+          "type": "boolean"
+        },
+        "renderFootnotes": {
+          "type": "boolean"
+        },
+        "renderEndnotes": {
+          "type": "boolean"
+        },
+        "repairBrokenRelationships": {
+          "type": "boolean"
+        },
+        "unwrapSdt": {
+          "type": "boolean"
+        },
+        "collapseMcAlternate": {
+          "type": "boolean"
+        },
+        "ignoreImageWrap": {
+          "type": "boolean"
+        },
+        "ignoreTableWrap": {
+          "type": "boolean"
+        },
+        "applyWordChrome": {
+          "type": "boolean"
+        },
+        "normalizeTheme": {
+          "type": "boolean"
+        },
+        "renderChanges": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "ConversionsController_xlsx": {
+    "method": "POST",
+    "path": "/projects/{projectId}/conversions/xlsx",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "xlsx"
+          ]
+        },
+        "sheet": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "renderMode": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "print"
+          ]
+        },
+        "range": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional A1:B20 cell range."
+        },
+        "showGridLines": {
+          "type": "boolean"
+        },
+        "paperSize": {
+          "type": "string",
+          "enum": [
+            "saved",
+            "A3",
+            "A4",
+            "A5",
+            "Letter",
+            "Legal",
+            "Tabloid",
+            "B5"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "ConversionsController_pptx": {
+    "method": "POST",
+    "path": "/projects/{projectId}/conversions/pptx",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "pptx"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "ConversionsController_website": {
+    "method": "POST",
+    "path": "/projects/{projectId}/conversions/website",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "website"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "viewport",
+            "fullPage",
+            "element",
+            "clip"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "minimum": 240,
+          "maximum": 3840
+        },
+        "height": {
+          "type": "number",
+          "minimum": 240,
+          "maximum": 2160
+        },
+        "selector": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "clipX": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "clipY": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "clipWidth": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3840
+        },
+        "clipHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 16000
+        },
+        "javascriptEnabled": {
+          "type": "boolean"
+        },
+        "blockTrackers": {
+          "type": "boolean"
+        },
+        "autoScroll": {
+          "type": "boolean"
+        },
+        "freezeAnimations": {
+          "type": "boolean"
+        },
+        "omitBackground": {
+          "type": "boolean"
+        },
+        "colorScheme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        },
+        "waitUntil": {
+          "type": "string",
+          "enum": [
+            "load",
+            "domcontentloaded",
+            "networkidle2"
+          ]
+        },
+        "waitMs": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3000
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Public HTTP(S) URL. No authentication or cookies."
+        }
+      }
+    },
+    "multipart": false
+  },
+  "ConversionsController_cancel": {
+    "method": "POST",
+    "path": "/projects/{projectId}/conversions/{id}/cancel",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ConversionsController_save": {
+    "method": "POST",
+    "path": "/projects/{projectId}/conversions/{id}/save",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "ConversionsController_download": {
+    "method": "GET",
+    "path": "/projects/{projectId}/conversions/{id}/download",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "DynamicCodesController_capabilities": {
+    "method": "GET",
+    "path": "/projects/{projectId}/dynamic-codes/capabilities",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "DynamicCodesController_list": {
+    "method": "GET",
+    "path": "/projects/{projectId}/dynamic-codes",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "paused",
+            "deleted"
+          ]
+        },
+        "search": {
+          "type": "string",
+          "maxLength": 100
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "DynamicCodesController_create": {
+    "method": "POST",
+    "path": "/projects/{projectId}/dynamic-codes",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "name",
+        "destination"
+      ],
+      "properties": {
+        "analyticsEnabled": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string",
+          "maxLength": 2048
+        }
+      }
+    },
+    "multipart": false
+  },
+  "DynamicCodesController_detail": {
+    "method": "GET",
+    "path": "/projects/{projectId}/dynamic-codes/{id}",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "DynamicCodesController_edit": {
+    "method": "PATCH",
+    "path": "/projects/{projectId}/dynamic-codes/{id}",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "expectedRevision"
+      ],
+      "properties": {
+        "analyticsEnabled": {
+          "type": "boolean"
+        },
+        "qrOptions": {
+          "type": "object",
+          "required": [
+            "content"
+          ],
+          "properties": {
+            "transparent": {
+              "type": "boolean",
+              "description": "Export without a background. Scan checks use a white surface."
+            },
+            "design": {
+              "type": "object",
+              "required": [
+                "schemaVersion",
+                "template",
+                "templateVersion"
+              ],
+              "properties": {
+                "moduleShape": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "rounded",
+                    "dots",
+                    "soft",
+                    "classy"
+                  ]
+                },
+                "finderOuter": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "rounded",
+                    "circle"
+                  ]
+                },
+                "finderInner": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "rounded",
+                    "dot"
+                  ]
+                },
+                "fill": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "linear"
+                  ]
+                },
+                "textAlign": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "fontFamily": {
+                  "type": "string",
+                  "enum": [
+                    "sans",
+                    "serif",
+                    "mono"
+                  ]
+                },
+                "fontWeight": {
+                  "type": "string",
+                  "enum": [
+                    "normal",
+                    "bold"
+                  ]
+                },
+                "barTextAlign": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "center",
+                    "right"
+                  ]
+                },
+                "barTextPosition": {
+                  "type": "string",
+                  "enum": [
+                    "above",
+                    "below"
+                  ]
+                },
+                "moduleScale": {
+                  "type": "integer",
+                  "minimum": 85,
+                  "maximum": 100
+                },
+                "gradientAngle": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "logoScale": {
+                  "type": "integer",
+                  "minimum": 8,
+                  "maximum": 20
+                },
+                "logoPadding": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                "captionSize": {
+                  "type": "integer",
+                  "minimum": 8,
+                  "maximum": 24
+                },
+                "quietZone": {
+                  "type": "integer",
+                  "minimum": 12,
+                  "maximum": 32
+                },
+                "barTextSize": {
+                  "type": "integer",
+                  "minimum": 8,
+                  "maximum": 20
+                },
+                "finderColor": {
+                  "type": "string",
+                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                },
+                "finderInnerColor": {
+                  "type": "string",
+                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                },
+                "gradientColor": {
+                  "type": "string",
+                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                },
+                "frameColor": {
+                  "type": "string",
+                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                },
+                "captionColor": {
+                  "type": "string",
+                  "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$"
+                },
+                "headline": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "subtitle": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "schemaVersion": {
+                  "type": "number",
+                  "enum": [
+                    1
+                  ]
+                },
+                "template": {
+                  "type": "string",
+                  "enum": [
+                    "classic",
+                    "rounded",
+                    "dots",
+                    "label"
+                  ]
+                },
+                "templateVersion": {
+                  "type": "number",
+                  "enum": [
+                    1
+                  ]
+                },
+                "frame": {
+                  "type": "string",
+                  "enum": [
+                    "none",
+                    "line",
+                    "rounded",
+                    "brackets",
+                    "badge"
+                  ]
+                },
+                "caption": {
+                  "type": "string",
+                  "maxLength": 60
+                },
+                "logoImageId": {
+                  "type": "string",
+                  "description": "Ready owned raster image in the same project; at most 1 MiB and 1 MP. QR only."
+                }
+              },
+              "description": "Static designer: four-module minimum margin, minimum three pixels per module, high ECC for logos; exact-payload scan check."
+            },
+            "content": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "Text to encode. Also subject to the configured UTF-8 byte limit (default 2048 bytes)."
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "png",
+                "svg"
+              ]
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 128,
+              "maximum": 1024,
+              "description": "Output edge in pixels; configured limits may be lower."
+            },
+            "margin": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 16,
+              "description": "Quiet-zone margin in modules."
+            },
+            "errorCorrection": {
+              "type": "string",
+              "enum": [
+                "L",
+                "M",
+                "Q",
+                "H"
+              ],
+              "description": "Error correction level: low, medium, quartile, high."
+            },
+            "foreground": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
+              "description": "Foreground hex colour (#RGB or #RRGGBB)."
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
+              "description": "Background hex colour (#RGB or #RRGGBB)."
+            }
+          }
+        },
+        "expectedRevision": {
+          "type": "number"
+        },
+        "name": {
+          "type": "string"
+        },
+        "destination": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "active",
+            "paused",
+            "deleted"
+          ]
+        }
+      }
+    },
+    "multipart": false
+  },
+  "DynamicCodesController_analytics": {
+    "method": "GET",
+    "path": "/projects/{projectId}/dynamic-codes/{id}/analytics",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "days": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "device": {
+          "type": "string",
+          "enum": [
+            "desktop",
+            "mobile",
+            "tablet",
+            "bot",
+            "unknown"
+          ]
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "chrome",
+            "edge",
+            "firefox",
+            "safari",
+            "other",
+            "unknown"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country or unknown"
+        },
+        "bot": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "DynamicCodesController_csv": {
+    "method": "GET",
+    "path": "/projects/{projectId}/dynamic-codes/{id}/analytics/export",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "days": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 90
+        },
+        "device": {
+          "type": "string",
+          "enum": [
+            "desktop",
+            "mobile",
+            "tablet",
+            "bot",
+            "unknown"
+          ]
+        },
+        "browser": {
+          "type": "string",
+          "enum": [
+            "chrome",
+            "edge",
+            "firefox",
+            "safari",
+            "other",
+            "unknown"
+          ]
+        },
+        "country": {
+          "type": "string",
+          "description": "ISO 3166-1 alpha-2 country or unknown"
+        },
+        "bot": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "TransformsController_list": {
+    "method": "GET",
+    "path": "/projects/{projectId}/transforms",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "limit": {
+          "minimum": 1,
+          "maximum": 100,
+          "type": "integer"
+        }
+      }
+    },
+    "body": {},
+    "multipart": false
+  },
+  "TransformsController_create": {
+    "method": "POST",
+    "path": "/projects/{projectId}/transforms",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "imageId": {
+          "type": "string",
+          "description": "Exactly one of imageId or url is required."
+        },
+        "url": {
+          "type": "string",
+          "description": "Public HTTP(S) image URL; each request revalidates and fetches it."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "PERSIST",
+            "CACHE",
+            "EPHEMERAL"
+          ]
+        },
+        "maxOutputBytes": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 104857600,
+          "description": "Output byte ceiling reserved before work; actual bytes are committed."
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "fit": {
+              "type": "string",
+              "enum": [
+                "cover",
+                "contain",
+                "inside",
+                "fill"
+              ],
+              "description": "Default cover when width and height are provided, otherwise inside. cover/contain/fill require both dimensions."
+            },
+            "crop": {
+              "type": "object",
+              "required": [
+                "left",
+                "top",
+                "width",
+                "height"
+              ],
+              "properties": {
+                "left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 25000000
+                },
+                "top": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 25000000
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              }
+            },
+            "format": {
+              "type": "string",
+              "enum": [
+                "jpeg",
+                "png",
+                "webp",
+                "avif",
+                "gif"
+              ]
+            },
+            "quality": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "rotate": {
+              "type": "integer",
+              "enum": [
+                -360,
+                -270,
+                -180,
+                -90,
+                0,
+                90,
+                180,
+                270,
+                360
+              ]
+            },
+            "flip": {
+              "type": "boolean",
+              "description": "Mirror vertically (top to bottom)."
+            },
+            "flop": {
+              "type": "boolean",
+              "description": "Mirror horizontally (left to right)."
+            },
+            "optimize": {
+              "type": "boolean"
+            },
+            "stripMetadata": {
+              "type": "boolean",
+              "enum": [
+                true
+              ],
+              "description": "Metadata is always stripped. Only true is accepted."
+            },
+            "grayscale": {
+              "type": "boolean",
+              "description": "Convert to greyscale when true."
+            },
+            "negate": {
+              "type": "boolean",
+              "description": "Invert colour channels when true; alpha is preserved unchanged."
+            },
+            "blur": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 10,
+              "description": "Gaussian blur sigma. Omit to skip blur."
+            },
+            "sharpen": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 5,
+              "description": "Sharpen sigma. Omit to skip sharpen."
+            },
+            "brightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Modulate brightness multiplier (1 = unchanged). Omit to leave brightness alone."
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Modulate saturation multiplier (1 = unchanged). Omit to leave saturation alone."
+            },
+            "hue": {
+              "type": "integer",
+              "minimum": -180,
+              "maximum": 180,
+              "description": "Hue rotation in degrees. Omit to leave hue alone."
+            },
+            "trim": {
+              "description": "Trim near-background borders after orientation. `true` uses threshold 10; or `{ threshold: 1–100 }`.",
+              "oneOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "threshold"
+                  ],
+                  "properties": {
+                    "threshold": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    }
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "type": "object",
+              "required": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "description": "Padding in pixels after effects. Each side 0–MAX_OUTPUT_DIMENSION; totals capped; at least one side > 0.",
+              "properties": {
+                "top": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "right": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "bottom": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              }
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
+              "description": "Hex colour for contain letterbox, extend padding, and JPEG flatten. Default #ffffff matches legacy behaviour."
+            },
+            "position": {
+              "type": "string",
+              "enum": [
+                "center",
+                "entropy",
+                "attention"
+              ],
+              "description": "Resize focal position (mainly for cover). Default center matches legacy Sharp centre."
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "imageId"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        }
+      ]
+    },
+    "multipart": false
+  },
+  "TransformsController_get": {
+    "method": "GET",
+    "path": "/projects/{projectId}/transforms/{id}",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "TransformsController_remove": {
+    "method": "DELETE",
+    "path": "/projects/{projectId}/transforms/{id}",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "TransformsController_content": {
+    "method": "GET",
+    "path": "/projects/{projectId}/transforms/{id}/content",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {},
+    "multipart": false
+  },
+  "PdfController_htmlToPdf": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/html-to-pdf",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "html"
+      ],
+      "properties": {
+        "capture": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 6
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "viewport",
+                "fullPage",
+                "element",
+                "clip"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 240,
+              "maximum": 3840
+            },
+            "height": {
+              "type": "number",
+              "minimum": 240,
+              "maximum": 2160
+            },
+            "selector": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "clipX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30000
+            },
+            "clipY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30000
+            },
+            "clipWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3840
+            },
+            "clipHeight": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 16000
+            },
+            "javascriptEnabled": {
+              "type": "boolean"
+            },
+            "blockTrackers": {
+              "type": "boolean"
+            },
+            "autoScroll": {
+              "type": "boolean"
+            },
+            "freezeAnimations": {
+              "type": "boolean"
+            },
+            "omitBackground": {
+              "type": "boolean"
+            },
+            "colorScheme": {
+              "type": "string",
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "reducedMotion": {
+              "type": "boolean"
+            },
+            "waitUntil": {
+              "type": "string",
+              "enum": [
+                "load",
+                "domcontentloaded",
+                "networkidle2"
+              ]
+            },
+            "waitMs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          },
+          "description": "Capture area and viewport. Omit for the default paginated PDF."
+        },
+        "html": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144,
+          "description": "UTF-8 HTML up to 256 KiB. Supports inline CSS and embedded data images and fonts. Scripts and network and file access are blocked."
+        },
+        "css": {
+          "type": "string",
+          "maxLength": 262144,
+          "description": "Additional stylesheet. The combined UTF-8 HTML and CSS limit is 256 KiB."
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 127,
+          "description": "Optional password required to open the output PDF. Limit 127 UTF-8 bytes."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        },
+        "cssMedia": {
+          "type": "string",
+          "enum": [
+            "print",
+            "screen"
+          ]
+        },
+        "paperSize": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "Letter",
+            "Legal",
+            "A3",
+            "A5"
+          ]
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "marginTop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Top margin in millimeters."
+        },
+        "marginRight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Right margin in millimeters."
+        },
+        "marginBottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Bottom margin in millimeters."
+        },
+        "marginLeft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Left margin in millimeters."
+        },
+        "printBackground": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean",
+          "description": "Return a JSON envelope containing the PDF and a first-page PNG instead of a binary PDF."
+        }
+      }
+    },
+    "multipart": false
+  },
+  "PdfController_websiteToPdf": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/website-to-pdf",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "capture": {
+          "type": "object",
+          "properties": {
+            "scale": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 6
+            },
+            "mode": {
+              "type": "string",
+              "enum": [
+                "viewport",
+                "fullPage",
+                "element",
+                "clip"
+              ]
+            },
+            "width": {
+              "type": "number",
+              "minimum": 240,
+              "maximum": 3840
+            },
+            "height": {
+              "type": "number",
+              "minimum": 240,
+              "maximum": 2160
+            },
+            "selector": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "clipX": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30000
+            },
+            "clipY": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 30000
+            },
+            "clipWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 3840
+            },
+            "clipHeight": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 16000
+            },
+            "javascriptEnabled": {
+              "type": "boolean"
+            },
+            "blockTrackers": {
+              "type": "boolean"
+            },
+            "autoScroll": {
+              "type": "boolean"
+            },
+            "freezeAnimations": {
+              "type": "boolean"
+            },
+            "omitBackground": {
+              "type": "boolean"
+            },
+            "colorScheme": {
+              "type": "string",
+              "enum": [
+                "light",
+                "dark"
+              ]
+            },
+            "reducedMotion": {
+              "type": "boolean"
+            },
+            "waitUntil": {
+              "type": "string",
+              "enum": [
+                "load",
+                "domcontentloaded",
+                "networkidle2"
+              ]
+            },
+            "waitMs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3000
+            }
+          },
+          "description": "Capture area and viewport. Omit for the default paginated PDF."
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 127,
+          "description": "Optional password required to open the output PDF. Limit 127 UTF-8 bytes."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 2
+        },
+        "cssMedia": {
+          "type": "string",
+          "enum": [
+            "print",
+            "screen"
+          ]
+        },
+        "paperSize": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "Letter",
+            "Legal",
+            "A3",
+            "A5"
+          ]
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "marginTop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Top margin in millimeters."
+        },
+        "marginRight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Right margin in millimeters."
+        },
+        "marginBottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Bottom margin in millimeters."
+        },
+        "marginLeft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Left margin in millimeters."
+        },
+        "printBackground": {
+          "type": "boolean"
+        },
+        "preview": {
+          "type": "boolean",
+          "description": "Return a JSON envelope containing the PDF and a first-page PNG instead of a binary PDF."
+        },
+        "url": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Public HTTP(S) URL."
+        },
+        "device": {
+          "type": "string",
+          "enum": [
+            "desktop",
+            "tablet",
+            "mobile"
+          ]
+        },
+        "colorScheme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "javascriptEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "multipart": false
+  },
+  "WebConversionController_htmlToImage": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/html/capture",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "html"
+      ],
+      "properties": {
+        "html": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144,
+          "description": "UTF-8 HTML up to 256 KiB. Supports inline CSS and embedded data images and fonts. Scripts and network and file access are blocked."
+        },
+        "css": {
+          "type": "string",
+          "maxLength": 262144,
+          "description": "Additional stylesheet. The combined UTF-8 HTML and CSS limit is 256 KiB."
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "png",
+            "jpeg",
+            "webp"
+          ]
+        },
+        "quality": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "viewport",
+            "fullPage",
+            "element",
+            "clip"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "minimum": 240,
+          "maximum": 3840
+        },
+        "height": {
+          "type": "number",
+          "minimum": 240,
+          "maximum": 2160
+        },
+        "selector": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "clipX": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "clipY": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30000
+        },
+        "clipWidth": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 3840
+        },
+        "clipHeight": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 16000
+        },
+        "freezeAnimations": {
+          "type": "boolean"
+        },
+        "omitBackground": {
+          "type": "boolean"
+        },
+        "colorScheme": {
+          "type": "string",
+          "enum": [
+            "light",
+            "dark"
+          ]
+        },
+        "reducedMotion": {
+          "type": "boolean"
+        }
+      }
+    },
+    "multipart": false
+  },
+  "WebConversionController_docxToPdf": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/docx-to-pdf",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "fitSinglePage": {
+          "type": "boolean"
+        },
+        "honorWordPageBreaks": {
+          "type": "boolean"
+        },
+        "renderHeaders": {
+          "type": "boolean"
+        },
+        "renderFooters": {
+          "type": "boolean"
+        },
+        "renderFootnotes": {
+          "type": "boolean"
+        },
+        "renderEndnotes": {
+          "type": "boolean"
+        },
+        "repairBrokenRelationships": {
+          "type": "boolean"
+        },
+        "unwrapSdt": {
+          "type": "boolean"
+        },
+        "collapseMcAlternate": {
+          "type": "boolean"
+        },
+        "ignoreImageWrap": {
+          "type": "boolean"
+        },
+        "ignoreTableWrap": {
+          "type": "boolean"
+        },
+        "applyWordChrome": {
+          "type": "boolean"
+        },
+        "normalizeTheme": {
+          "type": "boolean"
+        },
+        "renderChanges": {
+          "type": "boolean"
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "pdf": {
+          "type": "string",
+          "description": "Optional JSON with PDF layout, password and preview settings (OfficePdfLayoutDto)."
+        }
+      }
+    },
+    "multipart": true
+  },
+  "WebConversionController_xlsxToPdf": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/xlsx-to-pdf",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "xlsx"
+          ]
+        },
+        "sheet": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "renderMode": {
+          "type": "string",
+          "enum": [
+            "sheet",
+            "print"
+          ]
+        },
+        "range": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional A1:B20 cell range."
+        },
+        "showGridLines": {
+          "type": "boolean"
+        },
+        "paperSize": {
+          "type": "string",
+          "enum": [
+            "saved",
+            "A3",
+            "A4",
+            "A5",
+            "Letter",
+            "Legal",
+            "Tabloid",
+            "B5"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "pdf": {
+          "type": "string",
+          "description": "Optional JSON with PDF layout, password and preview settings (OfficePdfLayoutDto)."
+        }
+      }
+    },
+    "multipart": true
+  },
+  "WebConversionController_pptxToPdf": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/pptx-to-pdf",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "scale": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 6
+        },
+        "engine": {
+          "type": "string",
+          "enum": [
+            "pptx"
+          ]
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        },
+        "pdf": {
+          "type": "string",
+          "description": "Optional JSON with PDF layout, password and preview settings (OfficePdfLayoutDto)."
+        }
+      }
+    },
+    "multipart": true
+  },
+  "TransformsController_createPdf": {
+    "method": "POST",
+    "path": "/projects/{projectId}/transforms/pdf",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {}
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "imageId": {
+          "type": "string",
+          "description": "Exactly one of imageId or url is required."
+        },
+        "url": {
+          "type": "string",
+          "description": "Public HTTP(S) image URL; each request revalidates and fetches it."
+        },
+        "maxOutputBytes": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 104857600,
+          "description": "Output byte ceiling reserved before work; actual bytes are committed."
+        },
+        "transform": {
+          "type": "object",
+          "properties": {
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "height": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "fit": {
+              "type": "string",
+              "enum": [
+                "cover",
+                "contain",
+                "inside",
+                "fill"
+              ],
+              "description": "Default cover when width and height are provided, otherwise inside. cover/contain/fill require both dimensions."
+            },
+            "crop": {
+              "type": "object",
+              "required": [
+                "left",
+                "top",
+                "width",
+                "height"
+              ],
+              "properties": {
+                "left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 25000000
+                },
+                "top": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 25000000
+                },
+                "width": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                },
+                "height": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10000
+                }
+              }
+            },
+            "rotate": {
+              "type": "integer",
+              "enum": [
+                -360,
+                -270,
+                -180,
+                -90,
+                0,
+                90,
+                180,
+                270,
+                360
+              ]
+            },
+            "flip": {
+              "type": "boolean",
+              "description": "Mirror vertically (top to bottom)."
+            },
+            "flop": {
+              "type": "boolean",
+              "description": "Mirror horizontally (left to right)."
+            },
+            "optimize": {
+              "type": "boolean"
+            },
+            "stripMetadata": {
+              "type": "boolean",
+              "enum": [
+                true
+              ],
+              "description": "Metadata is always stripped. Only true is accepted."
+            },
+            "grayscale": {
+              "type": "boolean",
+              "description": "Convert to greyscale when true."
+            },
+            "negate": {
+              "type": "boolean",
+              "description": "Invert colour channels when true; alpha is preserved unchanged."
+            },
+            "blur": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 10,
+              "description": "Gaussian blur sigma. Omit to skip blur."
+            },
+            "sharpen": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 5,
+              "description": "Sharpen sigma. Omit to skip sharpen."
+            },
+            "brightness": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Modulate brightness multiplier (1 = unchanged). Omit to leave brightness alone."
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "description": "Modulate saturation multiplier (1 = unchanged). Omit to leave saturation alone."
+            },
+            "hue": {
+              "type": "integer",
+              "minimum": -180,
+              "maximum": 180,
+              "description": "Hue rotation in degrees. Omit to leave hue alone."
+            },
+            "trim": {
+              "description": "Trim near-background borders after orientation. `true` uses threshold 10; or `{ threshold: 1–100 }`.",
+              "oneOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "threshold"
+                  ],
+                  "properties": {
+                    "threshold": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100
+                    }
+                  }
+                }
+              ]
+            },
+            "extend": {
+              "type": "object",
+              "required": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ],
+              "description": "Padding in pixels after effects. Each side 0–MAX_OUTPUT_DIMENSION; totals capped; at least one side > 0.",
+              "properties": {
+                "top": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "right": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "bottom": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                },
+                "left": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000
+                }
+              }
+            },
+            "background": {
+              "type": "string",
+              "pattern": "^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$",
+              "description": "Hex colour for contain letterbox, extend padding, and JPEG flatten. Default #ffffff matches legacy behaviour."
+            },
+            "position": {
+              "type": "string",
+              "enum": [
+                "center",
+                "entropy",
+                "attention"
+              ],
+              "description": "Resize focal position (mainly for cover). Default center matches legacy Sharp centre."
+            }
+          }
+        },
+        "password": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 127,
+          "description": "Optional password required to open the output PDF. Limit 127 UTF-8 bytes."
+        },
+        "paperSize": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "Letter",
+            "Legal",
+            "A3",
+            "A5"
+          ]
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ]
+        },
+        "marginTop": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Top margin in millimeters."
+        },
+        "marginRight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Right margin in millimeters."
+        },
+        "marginBottom": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Bottom margin in millimeters."
+        },
+        "marginLeft": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 50,
+          "description": "Left margin in millimeters."
+        },
+        "preview": {
+          "type": "boolean",
+          "description": "Return a JSON envelope containing the PDF and a first-page PNG instead of a binary PDF."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "imageId"
+          ]
+        },
+        {
+          "required": [
+            "url"
+          ]
+        }
+      ]
+    },
+    "multipart": false
+  },
+  "PdfController_pdfCropSource": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/crop/source",
+    "query": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfCrop": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/crop",
+    "query": {
+      "type": "object",
+      "required": [
+        "cropBox"
+      ],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "cropBox": {
+          "type": "string",
+          "maxLength": 19,
+          "pattern": "^(?:0|[1-9]\\d{0,3})(?:,(?:0|[1-9]\\d{0,3})){3}$",
+          "description": "Left, top, right, and bottom edges measured from the displayed page’s top left in thousandths of its width or height."
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages or inclusive page ranges. Omit to crop all pages."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
+  },
+  "PdfController_pdfResize": {
+    "method": "POST",
+    "path": "/projects/{projectId}/tools/pdf/resize",
+    "query": {
+      "type": "object",
+      "required": [
+        "pageSize"
+      ],
+      "properties": {
+        "preview": {
+          "type": "boolean"
+        },
+        "pageSize": {
+          "type": "string",
+          "enum": [
+            "A4",
+            "Letter",
+            "custom"
+          ],
+          "description": "Target paper size."
+        },
+        "orientation": {
+          "type": "string",
+          "enum": [
+            "portrait",
+            "landscape"
+          ],
+          "description": "Sheet orientation for A4 or Letter. Omit for custom sizes."
+        },
+        "scaling": {
+          "type": "string",
+          "enum": [
+            "fit",
+            "fill",
+            "stretch"
+          ],
+          "description": "Fit keeps the full page visible. Fill covers the sheet and crops overflow. Stretch scales each axis to the new size."
+        },
+        "widthMm": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 5080,
+          "description": "Width in millimeters. Required for custom size."
+        },
+        "heightMm": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 5080,
+          "description": "Height in millimeters. Required for custom size."
+        },
+        "ranges": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "Comma-separated pages or inclusive page ranges. Omit to resize all pages."
+        }
+      }
+    },
+    "body": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "format": "binary"
+        }
+      }
+    },
+    "multipart": true
   }
 }

@@ -2,6 +2,7 @@
   "name": "imazeo/imazeo-wordpress",
   "description": "Imazeo media processing and project workflows for WordPress.",
   "type": "wordpress-plugin",
+  "homepage": "https://imazeo.com/docs/wordpress/",
   "license": "GPL-2.0-or-later",
   "require": {
     "php": ">=8.2"
