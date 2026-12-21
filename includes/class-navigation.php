@@ -14,7 +14,7 @@ final class Navigation {
 		if ( ! in_array( $hook, array( 'settings_page_imazeo', 'media_page_imazeo-media', 'media_page_imazeo-create', 'media_page_imazeo-project', 'media_page_imazeo-featured' ), true ) ) {
 			return;
 		}
-		wp_enqueue_style( 'imazeo-admin', plugins_url( 'assets/admin.css', dirname( __DIR__ ) . '/imazeo.php' ), array(), '1.2.0' );
+		wp_enqueue_style( 'imazeo-admin', plugins_url( 'assets/admin.css', dirname( __DIR__ ) . '/imazeo.php' ), array(), '1.3.0' );
 	}
 
 	public static function links( string $active ): void {

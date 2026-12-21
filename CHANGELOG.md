@@ -2,7 +2,7 @@
 
 Release numbers correspond to the WordPress plugin and its stable directory tags.
 
-## Unreleased
+## 1.3.0
 
 - Create PDFs from images, HTML and websites, and organize pages from multiple PDFs.
 - Inspect PDF pages, edit form fields and metadata, apply redactions and watermarks, and run OCR.
