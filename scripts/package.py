@@ -15,6 +15,7 @@ FILES = (
     "LICENSE",
     "assets/media-picker.js",
     "assets/admin.css",
+    "assets/imazeo.png",
     "includes/class-document.php",
     "includes/class-navigation.php",
     "includes/class-admin.php",

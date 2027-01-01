@@ -51,13 +51,13 @@ final class Admin {
 		$connection = Connection::current();
 		?>
 		<div class="wrap iz-admin">
-			<h1><?php esc_html_e( 'Imazeo', 'imazeo' ); ?></h1>
+			<?php Navigation::header( 'settings', __( 'Imazeo', 'imazeo' ) ); ?>
 			<?php self::notice(); ?>
-			<?php Navigation::links( 'settings' ); ?>
 			<div class="iz-settings"><section class="iz-panel">
+			<h2><span class="dashicons dashicons-admin-network" aria-hidden="true"></span><?php esc_html_e( 'Project connection', 'imazeo' ); ?></h2>
 			<p><?php esc_html_e( 'Connect an Imazeo project to process and manage media from WordPress.', 'imazeo' ); ?></p>
 			<?php if ( $connection ) : ?>
-				<p><?php
+				<p class="iz-connected"><?php
 				/* translators: %s: verified Imazeo project ID. */
 				printf( esc_html__( 'Connected to project %s.', 'imazeo' ), esc_html( $connection['project'] ) );
 				?></p>
@@ -65,8 +65,7 @@ final class Admin {
 			<?php if ( $connection && current_user_can( 'upload_files' ) ) : ?>
 				<p><a class="button button-primary" href="<?php echo esc_url( Workspace::url() ); ?>"><?php esc_html_e( 'Create with Imazeo', 'imazeo' ); ?></a></p>
 			<?php endif; ?>
-			<h2><?php esc_html_e( 'Project connection', 'imazeo' ); ?></h2>
-			<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
+			<form class="iz-connection" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post">
 				<input type="hidden" name="action" value="imazeo_connection">
 				<?php wp_nonce_field( 'imazeo_connection' ); ?>
 				<?php if ( defined( 'IMAZEO_API_KEY' ) ) : ?>
@@ -76,7 +75,7 @@ final class Admin {
 					<input id="imazeo-key" class="regular-text" type="password" name="imazeo_key" autocomplete="new-password" maxlength="84" required></p>
 					<p><a href="https://app.imazeo.com/"><?php esc_html_e( 'Manage project keys in Imazeo', 'imazeo' ); ?></a></p>
 				<?php endif; ?>
-				<p><label><input type="checkbox" name="imazeo_consent" value="1" required>
+				<p class="iz-consent"><label><input type="checkbox" name="imazeo_consent" value="1" required>
 					<?php esc_html_e( 'I authorize this site to contact Imazeo. Users with media upload permission can send processing requests and spend project credits after review. They must also be able to edit any attachments they send.', 'imazeo' ); ?>
 				</label></p>
 				<p><?php esc_html_e( 'PDF inspection sends the file immediately. Approved requests can include HTML, form values and PDF passwords. Imazeo may retain uploaded originals in the project. Review its service terms and privacy notice before connecting.', 'imazeo' ); ?>
@@ -161,9 +160,8 @@ final class Admin {
 		$connection = Connection::current();
 		?>
 		<div class="wrap iz-admin">
-			<h1><?php esc_html_e( 'Imazeo Processing Queue', 'imazeo' ); ?></h1>
+			<?php Navigation::header( 'queue', __( 'Imazeo Processing Queue', 'imazeo' ) ); ?>
 			<?php self::notice(); ?>
-			<?php Navigation::links( 'queue' ); ?>
 			<?php if ( ! $connection ) : ?>
 				<p><?php esc_html_e( 'A site administrator can connect an Imazeo project to process media.', 'imazeo' ); ?>
 				<?php if ( current_user_can( 'manage_options' ) ) : ?>
@@ -172,10 +170,12 @@ final class Admin {
 			<?php elseif ( $token ) : ?>
 				<?php self::confirmation( $user, $token, $connection['generation'] ); ?>
 			<?php else : ?>
-				<p><a class="button" href="<?php echo esc_url( Workspace::url() ); ?>"><?php esc_html_e( 'Create with Imazeo', 'imazeo' ); ?></a>
-				<a class="button" href="<?php echo esc_url( admin_url( 'upload.php?mode=list' ) ); ?>"><?php esc_html_e( 'Open Media Library', 'imazeo' ); ?></a></p>
+				<p class="iz-actions"><a class="button button-primary" href="<?php echo esc_url( Workspace::url() ); ?>"><span class="dashicons dashicons-plus-alt2" aria-hidden="true"></span><?php esc_html_e( 'Create with Imazeo', 'imazeo' ); ?></a>
+				<a class="button" href="<?php echo esc_url( admin_url( 'upload.php?mode=list' ) ); ?>"><span class="dashicons dashicons-admin-media" aria-hidden="true"></span><?php esc_html_e( 'Open Media Library', 'imazeo' ); ?></a></p>
 			<?php endif; ?>
-			<?php self::history( $user ); ?>
+			<section class="iz-panel iz-history">
+				<?php self::history( $user ); ?>
+			</section>
 		</div>
 		<?php
 	}
@@ -188,6 +188,7 @@ final class Admin {
 		}
 		$count = count( $review['files'] );
 		?>
+		<section class="iz-panel iz-batch">
 		<h2><?php esc_html_e( 'Approve WebP copies', 'imazeo' ); ?></h2>
 		<?php self::image_list( array_keys( $review['files'] ) ); ?>
 		<p><?php
@@ -205,6 +206,7 @@ final class Admin {
 			<?php wp_nonce_field( 'imazeo_enqueue' ); ?>
 			<?php submit_button( __( 'Approve and queue copies', 'imazeo' ) ); ?>
 		</form>
+		</section>
 		<?php
 	}
 
@@ -226,7 +228,7 @@ final class Admin {
 			<p><a class="button button-primary" href="<?php echo esc_url( Workspace::url() ); ?>"><?php esc_html_e( 'Start a job', 'imazeo' ); ?></a></p>
 			<?php return; ?>
 		<?php endif; ?>
-		<p><a class="button" href="<?php echo esc_url( self::media_url() ); ?>"><?php esc_html_e( 'Refresh status', 'imazeo' ); ?></a></p>
+		<p class="iz-refresh"><a class="button" href="<?php echo esc_url( self::media_url() ); ?>"><span class="dashicons dashicons-update" aria-hidden="true"></span><?php esc_html_e( 'Refresh status', 'imazeo' ); ?></a></p>
 		<table class="widefat striped">
 			<thead><tr>
 				<th scope="col"><?php esc_html_e( 'Media job', 'imazeo' ); ?></th>
@@ -275,10 +277,10 @@ final class Admin {
 			if ( ! user_can( $user, 'edit_post', $id ) ) {
 				continue;
 			}
-			echo '<p><a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a>';
+			echo '<p class="iz-output"><a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a>';
 			if ( wp_attachment_is_image( $id ) ) {
-				echo '<br>' . wp_kses_post( wp_get_attachment_image( $id, array( 96, 96 ) ) );
-				echo '<br><a href="' . esc_url( Featured_Media::url( $id, $job['target'] ?? 0 ) ) . '">' . esc_html__( 'Use as featured image', 'imazeo' ) . '</a>';
+				echo wp_kses_post( wp_get_attachment_image( $id, array( 96, 96 ) ) );
+				echo '<a href="' . esc_url( Featured_Media::url( $id, $job['target'] ?? 0 ) ) . '">' . esc_html__( 'Use as featured image', 'imazeo' ) . '</a>';
 			}
 			echo '</p>';
 		}

@@ -48,8 +48,8 @@ final class Featured_Media {
 		$media = isset( $_GET['media'] ) ? absint( $_GET['media'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$post = isset( $_GET['target'] ) ? absint( $_GET['target'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$message = isset( $_GET['message'] ) && is_string( $_GET['message'] ) ? sanitize_key( wp_unslash( $_GET['message'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		echo '<div class="wrap iz-admin"><h1>' . esc_html__( 'Featured image', 'imazeo' ) . '</h1>';
-		Navigation::links( 'featured' );
+		echo '<div class="wrap iz-admin">';
+		Navigation::header( 'featured', __( 'Featured image', 'imazeo' ) );
 		if ( $message ) {
 			$good = in_array( $message, array( 'replaced', 'restored' ), true );
 			$message = match ( $message ) {
@@ -60,6 +60,7 @@ final class Featured_Media {
 			echo '<div class="notice ' . esc_attr( $good ? 'notice-success' : 'notice-error' ) . '"><p>' . esc_html( $message ) . '</p></div>';
 		}
 		?>
+		<section class="iz-panel iz-featured">
 		<form method="get" action="<?php echo esc_url( admin_url( 'upload.php' ) ); ?>">
 			<input type="hidden" name="page" value="<?php echo esc_attr( self::SLUG ); ?>">
 			<input type="hidden" name="media" value="<?php echo esc_attr( (string) $media ); ?>">
@@ -87,7 +88,7 @@ final class Featured_Media {
 		} elseif ( $post ) {
 			echo '<p>' . esc_html__( 'That post does not support featured images or is outside your editing permissions.', 'imazeo' ) . '</p>';
 		}
-		echo '</div>';
+		echo '</section></div>';
 	}
 
 	private static function form( int $post, int $expected, int $media, bool $restore ): void {
