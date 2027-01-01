@@ -36,8 +36,8 @@ final class Workspace {
 		if ( ! current_user_can( 'upload_files' ) ) {
 			self::denied();
 		}
-		echo '<div class="wrap iz-admin"><h1>' . esc_html__( 'Create with Imazeo', 'imazeo' ) . '</h1>';
-		Navigation::links( 'create' );
+		echo '<div class="wrap iz-admin">';
+		Navigation::header( 'create', __( 'Create with Imazeo', 'imazeo' ) );
 		$connection = Connection::current();
 		if ( ! $connection ) {
 			echo '<p>' . esc_html__( 'A site administrator must connect an Imazeo project in Settings → Imazeo.', 'imazeo' ) . '</p></div>';
@@ -125,6 +125,12 @@ final class Workspace {
 			<?php endif; ?>
 			<?php
 			$fields = Operations::form( $spec[1], 'image' === $spec[3] );
+			// Present the QR payload and output options before the optional design controls.
+			if ( 'qr' === $task ) {
+				$properties = $fields['body']['properties'];
+				$design = array_flip( array( 'transparent', 'design' ) );
+				$fields['body']['properties'] = array_diff_key( $properties, $design ) + array_intersect_key( $properties, $design );
+			}
 			foreach ( array( 'body', 'query' ) as $area ) {
 				if ( ! empty( $fields[ $area ]['properties'] ) ) {
 					echo '<div class="iz-fields">';
@@ -136,7 +142,7 @@ final class Workspace {
 			<?php if ( in_array( $task, array( 'pdf_unlock', 'pdf_text' ), true ) ) : ?>
 				<p><?php esc_html_e( 'This result is a private download only, available for up to one hour.', 'imazeo' ); ?></p>
 			<?php elseif ( 'pdf_info' !== $task ) : ?>
-				<p><label><input type="checkbox" name="imazeo_download" value="1"> <?php esc_html_e( 'Download privately instead of adding to the Media Library', 'imazeo' ); ?></label></p>
+				<p class="iz-private"><label><input type="checkbox" name="imazeo_download" value="1"> <?php esc_html_e( 'Download privately instead of adding to the Media Library', 'imazeo' ); ?></label></p>
 				<p class="description"><?php esc_html_e( 'Private files expire within one hour. PDF preview bundles, SVGs and sets over 10 files are always private. Media Library files may be publicly accessible.', 'imazeo' ); ?></p>
 			<?php endif; ?>
 			<?php submit_button( __( 'Review processing credits', 'imazeo' ) ); ?>
@@ -397,7 +403,7 @@ final class Workspace {
 		echo '<section class="iz-panel iz-review">';
 		?>
 		<h2><?php esc_html_e( 'Approve processing', 'imazeo' ); ?></h2>
-		<p><?php
+		<p class="iz-cost"><span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span><?php
 		/* translators: %s: maximum approved credit cost. */
 		printf( esc_html__( 'Maximum cost: %s processing credits.', 'imazeo' ), esc_html( number_format_i18n( ceil( array_sum( array_column( $jobs, 'ceiling' ) ) * 100 ) / 100, 2 ) ) );
 		?></p>
@@ -421,7 +427,7 @@ final class Workspace {
 		<p><strong><?php esc_html_e( 'Destination', 'imazeo' ); ?></strong> · <?php
 		echo 'pdf_info' === $first['task'] ? esc_html__( 'Queue details', 'imazeo' ) : ( ! empty( $first['download'] ) || 'svg' === ( $first['body']['format'] ?? '' ) ? esc_html__( 'Private download for up to one hour', 'imazeo' ) : esc_html__( 'Media Library. Files may be publicly accessible. Sets over 10 files are private downloads.', 'imazeo' ) );
 		?></p>
-		<p><?php esc_html_e( 'Approve before', 'imazeo' ); ?> <?php echo esc_html( wp_date( 'M j, H:i:s T', $review['expires'] ) ); ?></p>
+		<p class="iz-expires"><span class="dashicons dashicons-clock" aria-hidden="true"></span><?php esc_html_e( 'Approve before', 'imazeo' ); ?> <?php echo esc_html( wp_date( 'M j, H:i:s T', $review['expires'] ) ); ?></p>
 		<p><?php esc_html_e( 'Approval sends the selected files, URLs or text and processing options to Imazeo. Results that you import are stored in the WordPress Media Library.', 'imazeo' ); ?></p>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="imazeo_queue_media">

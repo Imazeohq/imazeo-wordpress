@@ -17,6 +17,16 @@ final class Navigation {
 		wp_enqueue_style( 'imazeo-admin', plugins_url( 'assets/admin.css', dirname( __DIR__ ) . '/imazeo.php' ), array(), '1.3.0' );
 	}
 
+	public static function header( string $active, string $title ): void {
+		?>
+		<header class="iz-header">
+			<h1><?php echo esc_html( $title ); ?></h1>
+			<?php self::links( $active ); ?>
+		</header>
+		<hr class="wp-header-end">
+		<?php
+	}
+
 	public static function links( string $active ): void {
 		$links = array();
 		if ( current_user_can( 'upload_files' ) ) {
@@ -51,7 +61,10 @@ final class Navigation {
 		?>
 		<nav class="iz-tools" aria-label="<?php esc_attr_e( 'Media tools', 'imazeo' ); ?>">
 			<label for="iz-search"><?php esc_html_e( 'Find a tool', 'imazeo' ); ?></label>
-			<input type="search" id="iz-search" autocomplete="off" aria-controls="iz-categories">
+			<div class="iz-search">
+				<span class="dashicons dashicons-search" aria-hidden="true"></span>
+				<input type="search" id="iz-search" autocomplete="off" aria-controls="iz-categories">
+			</div>
 			<p role="status" hidden><?php esc_html_e( 'No matching tools. Try a different search.', 'imazeo' ); ?></p>
 			<div id="iz-categories">
 			<?php foreach ( $groups as $name => $keys ) : ?>
@@ -88,7 +101,7 @@ final class Navigation {
 		}
 		?>
 		<section class="iz-panel iz-checks">
-			<h2><?php esc_html_e( 'Site readiness', 'imazeo' ); ?></h2>
+			<h2><span class="dashicons dashicons-heart" aria-hidden="true"></span><?php esc_html_e( 'Site readiness', 'imazeo' ); ?></h2>
 			<dl>
 				<dt><?php esc_html_e( 'Project key source', 'imazeo' ); ?></dt>
 				<dd><?php echo defined( 'IMAZEO_API_KEY' ) ? esc_html__( 'WordPress configuration', 'imazeo' ) : esc_html__( 'Encrypted site option', 'imazeo' ); ?></dd>

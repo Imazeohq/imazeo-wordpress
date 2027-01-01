@@ -127,8 +127,8 @@ final class Project_Library {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			Workspace::denied();
 		}
-		echo '<div class="wrap iz-admin"><h1>' . esc_html__( 'Imazeo Project Library', 'imazeo' ) . '</h1>';
-		Navigation::links( 'library' );
+		echo '<div class="wrap iz-admin">';
+		Navigation::header( 'library', __( 'Imazeo Project Library', 'imazeo' ) );
 		if ( ! Connection::current() ) {
 			echo '<p>' . esc_html__( 'Connect a project in Settings → Imazeo.', 'imazeo' ) . '</p></div>';
 			return;
@@ -140,18 +140,32 @@ final class Project_Library {
 		} elseif ( ! empty( self::$result['unchanged'] ) ) {
 			echo '<p>' . esc_html__( 'The project file is unchanged.', 'imazeo' ) . '</p>';
 		} elseif ( isset( self::$result['op'] ) ) {
+			echo '<section class="iz-panel iz-results">';
 			self::render_result();
+			echo '</section>';
 		}
 		$groups = array(
-			__( 'Project outputs', 'imazeo' ) => array( 'OutputsController_list', 'OutputsController_summary', 'ImagesController_list', 'ImagesController_upload', 'TransformsController_list', 'ToolArtifactsController_list', 'ToolArtifactsController_save' ),
-			__( 'Conversion jobs', 'imazeo' ) => array( 'ConversionsController_capabilities', 'ConversionsController_list', 'ConversionsController_lookup', 'ProcessingController_lookup', 'ProcessingController_status' ),
-			__( 'Dynamic QR links', 'imazeo' ) => array( 'DynamicCodesController_capabilities', 'DynamicCodesController_list', 'DynamicCodesController_create' ),
-			__( 'Processing credits', 'imazeo' ) => array( 'ProcessingController_quote' ),
+			array(
+				__( 'Project outputs', 'imazeo' ),
+				'portfolio',
+				array( 'OutputsController_list', 'OutputsController_summary', 'ImagesController_list', 'ImagesController_upload', 'TransformsController_list', 'ToolArtifactsController_list', 'ToolArtifactsController_save' ),
+			),
+			array(
+				__( 'Conversion jobs', 'imazeo' ),
+				'update',
+				array( 'ConversionsController_capabilities', 'ConversionsController_list', 'ConversionsController_lookup', 'ProcessingController_lookup', 'ProcessingController_status' ),
+			),
+			array(
+				__( 'Dynamic QR links', 'imazeo' ),
+				'admin-links',
+				array( 'DynamicCodesController_capabilities', 'DynamicCodesController_list', 'DynamicCodesController_create' ),
+			),
+			array( __( 'Processing credits', 'imazeo' ), 'tickets-alt', array( 'ProcessingController_quote' ) ),
 		);
 		echo '<div class="iz-library">';
-		foreach ( $groups as $title => $ops ) {
+		foreach ( $groups as list( $title, $icon, $ops ) ) {
 			echo '<section class="iz-panel">';
-			echo '<h2>' . esc_html( $title ) . '</h2>';
+			echo '<h2><span aria-hidden="true" class="dashicons dashicons-' . esc_attr( $icon ) . '"></span>' . esc_html( $title ) . '</h2>';
 			foreach ( $ops as $op ) {
 				self::form( $op );
 			}
