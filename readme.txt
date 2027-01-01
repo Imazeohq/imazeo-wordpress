@@ -4,7 +4,7 @@ Tags: image optimization, webp, pdf, qr code, media library
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -80,6 +80,9 @@ Imazeo sends the project API key to api.imazeo.com when verifying a connection o
 6. Connect an Imazeo project from WordPress settings with a project API key.
 
 == Changelog ==
+
+= 1.3.1 =
+* Updated components: admin interface, Media Library integration, Project Library.
 
 = 1.3.0 =
 * Create PDFs from images, HTML and websites, and organize pages from multiple PDFs.

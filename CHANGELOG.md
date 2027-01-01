@@ -2,6 +2,10 @@
 
 Release numbers correspond to the WordPress plugin and its stable directory tags.
 
+## 1.3.1
+
+- Updated components: admin interface, Media Library integration, Project Library.
+
 ## 1.3.0
 
 - Create PDFs from images, HTML and websites, and organize pages from multiple PDFs.
